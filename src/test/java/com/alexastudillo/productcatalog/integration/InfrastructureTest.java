@@ -30,20 +30,40 @@ class InfrastructureTest {
 
     @Test
     void managementDoesNotRequireBusinessHeaders() {
-        given().when().get(liveness).then().statusCode(200);
+        given().when().get(liveness).then().log().ifValidationFails().statusCode(200);
     }
 
     @Test
     void requestContextIsInjectedAndIsolated() {
         var first = "00000000-0000-0000-0000-000000000001";
         var second = "00000000-0000-0000-0000-000000000002";
-        given().header("Company-Id", first).when().get("/test/request-context")
-                .then().statusCode(200).body(equalTo(first));
-        given().header("Company-Id", second).when().get("/test/request-context")
-                .then().statusCode(200).body(equalTo(second));
-        given().when().get("/test/request-context").then().statusCode(400);
-        given().header("X-Company-Id", first).when().get("/test/request-context")
-                .then().statusCode(400);
+        var process = "00000000-0000-0000-0000-000000000003";
+        var base = "/v1/companies/";
+        given().header("Company-Id", first).header("Authorized-Company-Ids", first)
+                .header("User-Id", "employee-42").header("Process-Id", process)
+                .get(base + first + "/test-context").then().log().ifValidationFails().statusCode(200)
+                .header("Process-Id", process).body("data", equalTo(first));
+        given().header("Authorized-Company-Ids", second).header("User-Id", "123")
+                .header("Process-Id", process).get(base + second + "/test-context")
+                .then().log().ifValidationFails().statusCode(200).body("data", equalTo(second));
+        given().get(base + first + "/test-context").then().log().ifValidationFails().statusCode(400);
+        given().header("Company-Id", first).header("Authorized-Company-Ids", first + "," + second)
+                .header("User-Id", "employee-42").header("Process-Id", process)
+                .get(base + second + "/test-context").then().log().ifValidationFails().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        given().header("X-Company-Id", first).header("Authorized-Company-Ids", second)
+                .header("User-Id", "employee-42").header("Process-Id", process)
+                .get(base + first + "/test-context").then().log().ifValidationFails().statusCode(404);
+    }
+
+    @Test
+    void rejectsUnknownJsonFieldsAndInvalidDtos() {
+        var first = "00000000-0000-0000-0000-000000000001";
+        var path = "/v1/companies/" + first + "/test-context";
+        for (var body : java.util.List.of("{\"name\":\"valid\",\"extra\":true}", "{\"name\":\"\"}")) {
+            given().header("Authorized-Company-Ids", first).header("User-Id", "123")
+                    .header("Process-Id", first).contentType("application/json").body(body)
+                    .post(path).then().log().ifValidationFails().statusCode(400).body("status", equalTo(400));
+        }
     }
 
     @Test

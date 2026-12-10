@@ -1,35 +1,31 @@
 package com.alexastudillo.productcatalog.api;
 
+import com.alexastudillo.productcatalog.application.CatalogException;
+import com.alexastudillo.productcatalog.application.CompanyAccessPort;
 import com.alexastudillo.productcatalog.application.RequestContext;
 import com.alexastudillo.productcatalog.domain.CompanyId;
 import jakarta.enterprise.context.RequestScoped;
-import jakarta.ws.rs.BadRequestException;
-import jakarta.inject.Inject;
-import jakarta.ws.rs.core.HttpHeaders;
-
+import java.util.Set;
 import java.util.UUID;
 
 @RequestScoped
-public class HeaderRequestContext implements RequestContext {
-    static final String COMPANY_HEADER = "Company-Id";
+public class HeaderRequestContext implements RequestContext, CompanyAccessPort {
+    private TrustedRequestHeaders context;
 
-    @Inject
-    HttpHeaders headers;
-
-    @Override
-    public CompanyId companyId() {
-        var value = headers.getHeaderString(COMPANY_HEADER);
-        try {
-            if (value == null || value.isBlank()) {
-                throw new IllegalArgumentException("Missing company header");
-            }
-            var id = UUID.fromString(value);
-            if (!id.toString().equalsIgnoreCase(value)) {
-                throw new IllegalArgumentException("Invalid company header");
-            }
-            return new CompanyId(id);
-        } catch (IllegalArgumentException exception) {
-            throw new BadRequestException("A valid Company-Id header is required");
-        }
+    void initialize(TrustedRequestHeaders value) { context = value; }
+    private TrustedRequestHeaders current() {
+        if (context == null) throw CatalogException.invalid("MISSING_REQUEST_CONTEXT");
+        return context;
+    }
+    @Override public CompanyId companyId() {
+        var company = current().companyId();
+        if (company == null) throw CatalogException.invalid("MISSING_COMPANY_ID");
+        return company;
+    }
+    @Override public Set<CompanyId> authorizedCompanies() { return current().authorizedCompanies(); }
+    @Override public String actor() { return current().actor(); }
+    @Override public UUID processId() { return current().processId(); }
+    @Override public void requireCompany(CompanyId companyId) {
+        if (!authorizedCompanies().contains(companyId)) throw CatalogException.notFound();
     }
 }

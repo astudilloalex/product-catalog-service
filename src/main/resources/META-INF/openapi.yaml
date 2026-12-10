@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Product Catalog Service
+  version: 1.0.0
+  description: Private company-scoped catalog API. Business routes are added by feature slices.
+paths: {}
+components:
+  parameters:
+    CompanyId:
+      name: companyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SelectedCompany:
+      name: Company-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+    AuthorizedCompanies:
+      name: Authorized-Company-Ids
+      in: header
+      required: true
+      description: Trusted BFF supplied comma-separated list of 1 to 100 distinct canonical lowercase UUIDs.
+      schema:
+        type: string
+        maxLength: 3699
+    Actor:
+      name: User-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    ProcessId:
+      name: Process-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  headers:
+    ProcessId:
+      description: Echo of the valid incoming correlation identifier.
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required: [status, code]
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+    Success:
+      type: object
+      additionalProperties: false
+      required: [status, code, data]
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data: {}
+    Page:
+      type: object
+      required: [items, page, limit, total]
+      properties:
+        items:
+          type: array
+          items: {}
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+          format: int64
+  responses:
+    BadRequest:
+      description: Malformed or invalid request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource does not exist or is inaccessible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflicting resource state or natural key.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnsupportedMediaType:
+      description: Unsupported request media type.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Request violates a documented domain rule.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadDependency:
+      description: Invalid dependency response.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unavailable:
+      description: Required dependency unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Unexpected internal failure.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
