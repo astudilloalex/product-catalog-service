@@ -1,16 +1,19 @@
 # Variant attribute values
 
-GET /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values
-returns only variant-level values. The individual PUT /{attributeId} and
-DELETE /{attributeId} use the same typed discriminator, exact numeric
-rules, audit and multi-select semantics as item values. Configurations must
+GET `/api/v1/variant-attribute-values/list?itemId={itemId}&variantId={variantId}`
+returns only variant-level values. PUT
+`/api/v1/variant-attribute-values/set/{itemId}/{variantId}/{attributeId}` and
+DELETE `/api/v1/variant-attribute-values/clear/{itemId}/{variantId}/{attributeId}`
+use the same typed discriminator, exact numeric rules, audit and multi-select
+semantics as item values. Configurations must
 have VARIANT scope; item-level values remain separate. Null in a single
 PUT is invalid; DELETE or an empty MULTI_SELECT clears an optional value.
 New options must belong to an active company definition and be active;
 historical retained inactive definitions/options are readable and safely
 removable.
 
-PUT on the collection is an atomic batch of partial updates:
+PUT `/api/v1/variant-attribute-values/batch-update/{itemId}/{variantId}`
+is an atomic batch of partial updates:
 ```json
 {"values":[
   {"attributeId":"00000000-0000-0000-0000-000000000011","value":{"type":"TEXT","value":"large"}},

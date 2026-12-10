@@ -11,7 +11,7 @@ Requirements: Java 25 and Docker for infrastructure checks. The checked-in Gradl
 ./gradlew quarkusDev
 ```
 
-The default test and build tasks require no PostgreSQL or RabbitMQ. Dev mode starts an isolated PostgreSQL 19 Dev Service when no database URL is supplied. Management endpoints are on port 9000: `/q/health` and `/q/metrics`. OpenAPI is served on the application port (8080) at `/q/openapi`. Catalog item endpoints are available under `/v1/companies/{companyId}/catalog-items`; see [catalog item API](docs/api/catalog-items.md).
+The default test and build tasks require no PostgreSQL or RabbitMQ. Dev mode starts an isolated PostgreSQL 19 Dev Service when no database URL is supplied. Management endpoints are on port 9000: `/q/health` and `/q/metrics`. OpenAPI is served on the application port (8080) at `/q/openapi`. Catalog item endpoints use explicit actions under `/api/v1/catalog-items`; see [catalog item API](docs/api/catalog-items.md).
 
 ### Integration tests
 
@@ -46,7 +46,7 @@ docker build -f src/main/docker/Dockerfile.jvm -t product-catalog-service:jvm .
 
 Flyway owns schema migrations; Hibernate does not generate a schema. Outbox is disabled by default; see the [outbox delivery modes and contract](docs/events/outbox.md). Only published mode requires broker credentials. The service is private behind a trusted BFF; the request context validates selected company and the trusted authorized-company scope. Management endpoints do not require that header.
 
-`Company-Id` identifies the selected company, not an authorization grant. See the [shared API contract](docs/api/shared-contract.md) and [OpenAPI](src/main/resources/META-INF/openapi.yaml).
+`Company-Id` identifies the selected company, not an authorization grant. All company scope is provided by trusted headers; resource UUIDs follow the action in URL paths. See the [shared API contract](docs/api/shared-contract.md) and [OpenAPI](src/main/resources/META-INF/openapi.yaml).
 
 ### Native container build
 
@@ -101,23 +101,23 @@ this example uses a standard variant with a descriptive attribute.
 # Example IDs for a local private development environment; BFF supplies these in production.
 C=00000000-0000-0000-0000-000000000001
 P=00000000-0000-0000-0000-000000000002
-ROOT=http://localhost:8080/v1/companies/$C
+ROOT=http://localhost:8080/api/v1
 api() { curl --fail-with-body -sS -H "Authorized-Company-Ids: $C" \
   -H "Company-Id: $C" -H "User-Id: example-actor" -H "Process-Id: $P" \
   -H 'Content-Type: application/json' "$@"; }
-ITEM=$(api -X POST "$ROOT/catalog-items" -d '{"code":"MUG","name":"Mug","itemType":"PHYSICAL_PRODUCT"}' | jq -r .data.id)
-I="$ROOT/catalog-items/$ITEM"
-VAR=$(api -X POST "$I/variants" -d '{"sku":"MUG-EA","unitOfMeasureCode":"EA"}' | jq -r .data.id)
-ATTR=$(api -X POST "$ROOT/attribute-definitions" -d '{"code":"COLOR","name":"Color","dataType":"TEXT"}' | jq -r .data.id)
-api -X PUT "$I/attributes/configurations/$ATTR" -d '{"scope":"VARIANT","isRequired":true}'
-api -X PUT "$I/variants/$VAR/attributes/values/$ATTR" -d '{"type":"TEXT","value":"blue"}'
-BRAND=$(api -X POST "$ROOT/brands" -d '{"code":"HOUSE","name":"House"}' | jq -r .data.id)
-CATEGORY=$(api -X POST "$ROOT/categories" -d '{"code":"MUGS","name":"Mugs"}' | jq -r .data.id)
-api -X PUT "$I/brands" -d "{\"brandIds\":[\"$BRAND\"]}"
-api -X PUT "$I/categories" -d "{\"categoryIds\":[\"$CATEGORY\"]}"
-api -X POST "$I/variants/$VAR/activate"
-api -X POST "$I/activate"
-api "$ROOT/catalog-items?name=Mug&available=true"
+ITEM=$(api -X POST "$ROOT/catalog-items/create" -d '{"code":"MUG","name":"Mug","itemType":"PHYSICAL_PRODUCT"}' | jq -r .data.id)
+VAR=$(api -X POST "$ROOT/variants/create" -d "{\"itemId\":\"$ITEM\",\"sku\":\"MUG-EA\",\"unitOfMeasureCode\":\"EA\"}" | jq -r .data.id)
+ATTR=$(api -X POST "$ROOT/attribute-definitions/create" -d '{"code":"COLOR","name":"Color","dataType":"TEXT"}' | jq -r .data.id)
+api -X PUT "$ROOT/item-attribute-configurations/set/$ITEM/$ATTR" -d '{"scope":"VARIANT","isRequired":true}'
+api -X PUT "$ROOT/variant-attribute-values/set/$ITEM/$VAR/$ATTR" -d '{"type":"TEXT","value":"blue"}'
+BRAND=$(api -X POST "$ROOT/brands/create" -d '{"code":"HOUSE","name":"House"}' | jq -r .data.id)
+CATEGORY=$(api -X POST "$ROOT/categories/create" -d '{"code":"MUGS","name":"Mugs"}' | jq -r .data.id)
+api -X PUT "$ROOT/item-brands/replace/$ITEM" -d "{\"brandIds\":[\"$BRAND\"]}"
+api -X PUT "$ROOT/item-categories/replace/$ITEM" -d "{\"categoryIds\":[\"$CATEGORY\"]}"
+api -X POST "$ROOT/variants/activate/$ITEM/$VAR"
+api -X POST "$ROOT/catalog-items/activate/$ITEM"
+api "$ROOT/catalog-items/get/$ITEM"
+api "$ROOT/catalog-items/list?name=Mug&available=true"
 ```
 
 ### CI

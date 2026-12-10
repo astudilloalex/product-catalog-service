@@ -12,29 +12,29 @@ import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestResponse;
 import java.util.UUID;
 
-@Path("/v1/companies/{companyId}/attribute-definitions/{attributeId}/options")
+@Path("/api/v1/attribute-options")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class OptionResource {
     @Inject OptionUseCases useCases;
     @Inject RequestContext context;
-    @POST public Uni<RestResponse<Envelope<OptionResponse>>> create(@PathParam("attributeId") String attribute,@Valid @NotNull CreateOptionRequest request) {
-        return useCases.create(context.companyId(),attributeId(attribute),request.toDomain()).map(value ->
+    @POST @Path("/create") public Uni<RestResponse<Envelope<OptionResponse>>> create(@Valid @NotNull CreateOptionRequest request) {
+        return useCases.create(context.companyId(),attributeId(request.attributeId()),request.toDomain()).map(value ->
                 RestResponse.status(RestResponse.Status.CREATED,Envelope.success(201,"ATTRIBUTE_OPTION_CREATED",OptionResponse.from(value))));
     }
-    @GET @Path("/{optionId}") public Uni<Envelope<OptionResponse>> get(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
+    @GET @Path("/get/{attributeId}/{optionId}") public Uni<Envelope<OptionResponse>> get(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
         return useCases.find(context.companyId(),attributeId(attribute),optionId(option)).map(value -> Envelope.success(200,"OK",OptionResponse.from(value)));
     }
-    @PATCH @Path("/{optionId}") public Uni<Envelope<OptionResponse>> update(@PathParam("attributeId") String attribute,@PathParam("optionId") String option,@NotNull PatchOptionRequest request) {
+    @PATCH @Path("/update/{attributeId}/{optionId}") public Uni<Envelope<OptionResponse>> update(@PathParam("attributeId") String attribute,@PathParam("optionId") String option,@NotNull PatchOptionRequest request) {
         return useCases.update(context.companyId(),attributeId(attribute),optionId(option),request.toCommand())
                 .map(value -> Envelope.success(200,"ATTRIBUTE_OPTION_UPDATED",OptionResponse.from(value)));
     }
-    @POST @Path("/{optionId}/activate") public Uni<Envelope<OptionResponse>> activate(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
+    @POST @Path("/activate/{attributeId}/{optionId}") public Uni<Envelope<OptionResponse>> activate(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
         return active(attribute,option,true);
     }
-    @POST @Path("/{optionId}/deactivate") public Uni<Envelope<OptionResponse>> deactivate(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
+    @POST @Path("/deactivate/{attributeId}/{optionId}") public Uni<Envelope<OptionResponse>> deactivate(@PathParam("attributeId") String attribute,@PathParam("optionId") String option) {
         return active(attribute,option,false);
     }
-    @GET public Uni<Envelope<PageResult<OptionResponse>>> list(@PathParam("attributeId") String attribute,@BeanParam Parameters params) {
+    @GET @Path("/list") public Uni<Envelope<PageResult<OptionResponse>>> list(@QueryParam("attributeId") String attribute,@BeanParam Parameters params) {
         return useCases.list(context.companyId(),attributeId(attribute),ApiInputs.optionalBoolean(params.active,"INVALID_ACTIVE_FILTER"),params.code,
                 ApiInputs.page(params.page,params.limit)).map(page -> Envelope.success(200,"OK",
                 new PageResult<>(page.items().stream().map(OptionResponse::from).toList(),page.page(),page.limit(),page.total())));

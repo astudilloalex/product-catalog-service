@@ -29,7 +29,8 @@ class HeaderRequestContextTest {
     void acceptsNonBlankActorIdentifiers(String actor) {
         var parsed = TrustedRequestHeaders.parse(List.of(), List.of(FIRST), List.of(actor), List.of(PROCESS));
         assertEquals(actor, parsed.actor());
-        assertEquals(new CompanyId(UUID.fromString(FIRST)), parsed.forCompany(new CompanyId(UUID.fromString(FIRST))).companyId());
+        assertNull(parsed.companyId());
+        assertEquals("MISSING_COMPANY_ID", assertThrows(CatalogException.class, parsed::requireSelection).code());
     }
 
     @Test
@@ -49,6 +50,22 @@ class HeaderRequestContextTest {
         assertDoesNotThrow(() -> context.requireCompanies(List.of(first)));
         assertEquals(CatalogException.Kind.NOT_FOUND,
                 assertThrows(CatalogException.class, () -> context.requireCompanies(List.of(first, second))).kind());
+    }
+
+    @Test
+    void headerSelectionIsRequiredForSingleCompanyAndNarrowsAllSearches() {
+        var context = new HeaderRequestContext();
+        var first = new CompanyId(UUID.fromString(FIRST));
+        var second = new CompanyId(UUID.fromString(SECOND));
+        context.initialize(TrustedRequestHeaders.parse(List.of(), List.of(SECOND + "," + FIRST), List.of("123"), List.of(PROCESS)));
+        assertEquals("MISSING_COMPANY_ID", assertThrows(CatalogException.class, context::companyId).code());
+        assertEquals(List.of(first, second), context.queryCompanies());
+
+        context.initialize(TrustedRequestHeaders.parse(List.of(SECOND), List.of(FIRST + "," + SECOND), List.of("123"), List.of(PROCESS)));
+        assertEquals(second, context.companyId());
+        assertEquals(List.of(second), context.queryCompanies());
+        assertEquals(CatalogException.Kind.NOT_FOUND,
+                assertThrows(CatalogException.class, () -> context.requireCompany(first)).kind());
     }
 
     @ParameterizedTest

@@ -1,9 +1,26 @@
 # Shared API contract
 
-All business endpoints are under `/v1`; single-company endpoints use
-`/v1/companies/{companyId}/...`. Success: `{status,code,data}`. Error:
-`{status,code}`. HTTP status matches the envelope status. Codes are stable
-English identifiers; internal SQL and exception details are never returned.
+All business endpoints use `/api/v1/{resource-name}/{action}[/{resourceId}]`.
+Resource names are plural, English and kebab-case. Collection create/list
+routes omit the target UUID; existing records use resource UUIDs after the
+action (all required parent/child IDs for a composite identity). For example:
+
+| Method | Path |
+| --- | --- |
+| POST | `/api/v1/catalog-items/create` |
+| GET | `/api/v1/catalog-items/list?page=0&limit=20` |
+| GET | `/api/v1/catalog-items/get/{itemId}` |
+| PATCH | `/api/v1/catalog-items/update/{itemId}` |
+| POST | `/api/v1/catalog-items/activate/{itemId}` |
+
+Place filters, pagination and parent IDs for collection reads in query
+parameters. Child creation carries required parent IDs in JSON; never
+repeat path IDs in a body. Company context is exclusively header-based.
+No compatibility routes are provided for the former company-prefixed URLs.
+
+Success: `{status,code,data}`. Error: `{status,code}`. HTTP status matches
+the envelope status. Codes are stable English identifiers; internal SQL and
+exception details are never returned.
 
 ## Trusted ingress
 
@@ -16,20 +33,26 @@ tenant IDs and does not call Company Registry.
 
 - `Authorized-Company-Ids`: one header with 1–100 distinct, comma-separated,
   canonical lowercase UUIDs, no whitespace, wildcard or duplicate IDs.
-- `Company-Id`: optional selected company, canonical lowercase UUID. If
-  present on a single-company route, it must match the path. The selected
-  header is not proof of authorization. `X-Company-Id` is not a substitute.
+- `Company-Id`: selected company, canonical lowercase UUID. Required for
+  single-company operations; optional only on POST
+  `/api/v1/catalog-items/search` and `/api/v1/catalog-items/group`. It must
+  belong to `Authorized-Company-Ids`; it is not proof of authorization.
+  `X-Company-Id` is not a substitute.
 - `User-Id`: one nonblank actor identifier of at most 255 characters; may be
   a UUID, numeric identifier or opaque string, without control characters.
   Supply a non-PII identifier rather than a name or email address.
 - `Process-Id`: exactly one canonical lowercase UUID; echoed on responses
   and propagated in reactive logging context.
 
-Missing or malformed context returns 400. A path or requested company outside
-trusted scope, or a selected-company mismatch, returns the same 404 as absent
-resources. Cross-company queries must explicitly pass company IDs and call
-the company-access port for every requested ID. Management endpoints are
-independent of this contract.
+Missing or malformed context returns 400 (missing selection:
+`MISSING_COMPANY_ID`); a selected company outside trusted scope returns the
+same 404 as absent resources. Company IDs are not accepted from paths, query
+parameters or JSON request bodies. An explicitly supported multi-company
+query uses the authorized header scope when no company is selected; a
+selected company narrows that query to one company. The BFF may narrow the
+verified authorized header scope before forwarding a request. Every query
+remains company-scoped and the company-access port checks each searched
+company. Management endpoints remain independent of business headers.
 
 ## Proposed measurement integration
 

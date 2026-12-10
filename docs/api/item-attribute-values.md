@@ -1,8 +1,9 @@
 # Typed item attribute values
 
-GET /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values
-returns only configured item-level stored values, ordered by attribute ID.
-PUT /{attributeId} sets an explicitly discriminated value:
+GET `/api/v1/item-attribute-values/list?itemId={itemId}` returns only
+configured item-level stored values, ordered by attribute ID.
+PUT `/api/v1/item-attribute-values/set/{itemId}/{attributeId}` sets an
+explicitly discriminated value:
 
 ```json
 {"type":"DECIMAL","value":123.45678901}
@@ -14,7 +15,8 @@ values representable as DECIMAL(24,8), without rounding or overflow;
 BOOLEAN accepts only true/false; DATE accepts ISO YYYY-MM-DD; SINGLE_SELECT
 accepts a canonical option UUID and MULTI_SELECT a list of distinct option
 UUIDs (up to 1000). Zero and false are real values. A scalar null is invalid;
-DELETE clears an optional value. An empty MULTI_SELECT list also clears and
+DELETE `/api/v1/item-attribute-values/clear/{itemId}/{attributeId}`
+clears an optional value. An empty MULTI_SELECT list also clears and
 returns data=null. Duplicate input options are rejected.
 
 Scalar and single-select values occupy exactly one typed column in

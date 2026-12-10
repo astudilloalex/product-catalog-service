@@ -1,21 +1,31 @@
 # Catalog search and grouping
 
-GET /v1/companies/{companyId}/catalog-items supports exact code, literal
+GET `/api/v1/catalog-items/list` (selected Company-Id required) supports exact code, literal
 case-insensitive name substring, itemType, status, repeated categoryId and
 brandId, categoryMatch/brandMatch (ANY default or ALL), exact variantSku,
 barcode with optional barcodeType, available, and repeated attributeFilter
 JSON objects. URL-encode each JSON attributeFilter query parameter.
 
-POST /v1/catalog-items/search accepts an explicit companyIds array from the
-trusted BFF and an optional filters object with the same fields (categoryIds,
-brandIds, attributeFilters are JSON arrays). Every requested company must
-be in the authorized header scope; reject the whole unauthorized selection
-with 404. Empty selection returns an empty page without an unfiltered DB
-query. Catalog never resolves tenants.
+POST `/api/v1/catalog-items/search` accepts an optional filters object with the
+same fields (categoryIds, brandIds, attributeFilters are JSON arrays).
+Company scope comes only from trusted headers. With Company-Id, search
+that selected company within Authorized-Company-Ids. Without Company-Id,
+search all companies in the nonempty authorized header scope. No company
+selection fields are accepted in the body or query string. Unauthorized
+selection returns 404; missing or malformed scope returns 400. Catalog
+never resolves tenants.
 
-Example:
+Example (multi-company search with no selected Company-Id):
+```http
+POST /api/v1/catalog-items/search
+Authorized-Company-Ids: 00000000-0000-0000-0000-000000000001,00000000-0000-0000-0000-000000000002
+User-Id: example-actor
+Process-Id: 00000000-0000-0000-0000-000000000003
+Content-Type: application/json
+```
+
 ```json
-{"companyIds":["00000000-0000-0000-0000-000000000001"],"page":0,"limit":20,
+{"page":0,"limit":20,
  "filters":{"brandIds":["00000000-0000-0000-0000-000000000002"],"brandMatch":"ANY",
  "available":true,"attributeFilters":[
    {"attributeId":"00000000-0000-0000-0000-000000000003","scope":"ITEM","operator":"EQ","value":{"type":"TEXT","value":"cotton"}},
@@ -51,9 +61,10 @@ Dedicated detail/value/variant/media routes provide bounded further data.
 SQL uses parameterized correlated EXISTS/count predicates and bounded
 projections, not per-result entity loading or N+1 requests.
 
-GET /v1/companies/{companyId}/catalog-items/groupings?groupBy=BRAND
-(or CATEGORY) and POST /v1/catalog-items/groupings (same explicit companies,
-filters and paging plus groupBy) return company-scoped groups. Null groupId
+GET `/api/v1/catalog-items/group?groupBy=BRAND` (or CATEGORY) requires a
+selected Company-Id. POST `/api/v1/catalog-items/group` (same header scope as
+search, plus filters, paging and groupBy in the JSON body) supports one or
+multiple authorized companies. Both return company-scoped groups. Null groupId
 means ungrouped; a multi-brand/category item counts in each applicable
 group but once in distinctItemTotal. Never merge companies or group by
 mutable names. Groups order by company ID then group ID, null first;

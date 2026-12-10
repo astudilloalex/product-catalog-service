@@ -14,7 +14,7 @@ import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestResponse;
 import java.util.UUID;
 
-@Path("/v1/companies/{companyId}/catalog-items")
+@Path("/api/v1/catalog-items")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CatalogItemResource {
@@ -24,26 +24,26 @@ public class CatalogItemResource {
     @Inject com.fasterxml.jackson.databind.ObjectMapper mapper;
     @Inject com.alexastudillo.productcatalog.application.media.MediaUseCases media;
 
-    @POST
+    @POST @Path("/create")
     public Uni<RestResponse<Envelope<ItemResponse>>> create(@Valid @NotNull CreateItemRequest request) {
         return useCases.create(context.companyId(), request.toDomain()).map(item ->
                 RestResponse.status(RestResponse.Status.CREATED, Envelope.success(201, "ITEM_CREATED", ItemResponse.from(item))));
     }
 
-    @GET @Path("/{itemId}")
+    @GET @Path("/get/{itemId}")
     public Uni<Envelope<ItemResponse>> find(@PathParam("itemId") String itemId) {
         return useCases.find(context.companyId(),parseId(itemId)).chain(item -> media.preview(item.company(),item.id(),null)
                 .map(values -> Envelope.success(200,"OK",ItemResponse.from(item,values.stream()
                         .map(com.alexastudillo.productcatalog.api.media.MediaPreviewResponse::from).toList()))));
     }
 
-    @PATCH @Path("/{itemId}")
+    @PATCH @Path("/update/{itemId}")
     public Uni<Envelope<ItemResponse>> update(@PathParam("itemId") String itemId, @NotNull PatchItemRequest request) {
         return useCases.update(context.companyId(), parseId(itemId), request.toCommand())
                 .map(item -> Envelope.success(200, "ITEM_UPDATED", ItemResponse.from(item)));
     }
 
-    @GET
+    @GET @Path("/list")
     public Uni<Envelope<PageResult<com.alexastudillo.productcatalog.api.search.SearchSummaryResponse>>> list(
             @BeanParam com.alexastudillo.productcatalog.api.search.SearchQueryParameters params) {
         return search.search(java.util.List.of(context.companyId()),params.criteria(mapper),params.pageRequest())

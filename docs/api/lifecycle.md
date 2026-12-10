@@ -1,8 +1,8 @@
 # Catalog lifecycle
 
-Use POST /v1/companies/{companyId}/catalog-items/{itemId}/{activate,deactivate,archive}
-and the equivalent commands under /variants/{variantId}. The transition
-matrix is the same for items and variants:
+Use POST `/api/v1/catalog-items/{activate|deactivate|archive}/{itemId}`
+and `/api/v1/variants/{activate|deactivate|archive}/{itemId}/{variantId}`.
+The transition matrix is the same for items and variants:
 
 | Current | Allowed effective transitions |
 | --- | --- |

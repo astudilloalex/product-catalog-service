@@ -2,15 +2,14 @@ openapi: 3.1.0
 info:
   title: Product Catalog Service
   version: 1.0.0
-  description: Private company-scoped catalog API. Company-scoped item creation, retrieval and descriptive updates.
+  description: Private action-based Product Catalog API. Company context is supplied exclusively by trusted
+    BFF headers.
 paths:
-  /v1/companies/{companyId}/catalog-items:
+  /api/v1/catalog-items/create:
     parameters:
-      - $ref: '#/components/parameters/CompanyId'
-      - $ref: '#/components/parameters/SelectedCompany'
-      - $ref: '#/components/parameters/AuthorizedCompanies'
-      - $ref: '#/components/parameters/Actor'
-      - $ref: '#/components/parameters/ProcessId'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     post:
       operationId: createCatalogItem
       summary: Create a draft catalog item
@@ -42,9 +41,17 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listCatalogItems
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: code
@@ -140,17 +147,17 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}:
+  /api/v1/catalog-items/get/{itemId}:
     parameters:
-      - $ref: '#/components/parameters/CompanyId'
-      - $ref: '#/components/parameters/SelectedCompany'
-      - $ref: '#/components/parameters/AuthorizedCompanies'
-      - $ref: '#/components/parameters/Actor'
-      - $ref: '#/components/parameters/ProcessId'
-      - name: itemId
-        in: path
-        required: true
-        schema: {type: string, format: uuid}
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     get:
       operationId: getCatalogItem
       responses:
@@ -168,6 +175,19 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/update/{itemId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateCatalogItem
       summary: Change descriptive fields; code only while draft.
@@ -196,10 +216,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/categories:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -233,9 +253,17 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listCategories
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - name: code
         in: query
         schema:
@@ -278,10 +306,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/categories/{categoryId}:
+  /api/v1/categories/get/{categoryId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -315,6 +341,19 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/update/{categoryId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateCategory
       requestBody:
@@ -345,10 +384,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/categories/{categoryId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/activate/{categoryId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -382,10 +421,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/categories/{categoryId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/deactivate/{categoryId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -419,10 +458,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/categories/{categoryId}/tree:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/categories/get-tree/{categoryId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -456,19 +495,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/categories:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-categories/list:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     get:
       operationId: listItemCategories
       responses:
@@ -493,6 +526,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/item-categories/replace/{itemId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     put:
       operationId: replaceItemCategories
       requestBody:
@@ -523,10 +575,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/categories/{categoryId}:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-categories/add/{itemId}/{categoryId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -566,6 +618,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-categories/remove/{itemId}/{categoryId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: removeItemCategory
       responses:
@@ -590,10 +661,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/brands:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/brands/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -627,9 +698,17 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/brands/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listBrands
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: code
@@ -666,10 +745,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/brands/{brandId}:
+  /api/v1/brands/get/{brandId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -703,6 +780,19 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/brands/update/{brandId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: brandId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateBrand
       requestBody:
@@ -733,10 +823,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/brands/{brandId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/brands/activate/{brandId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -770,10 +860,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/brands/{brandId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/brands/deactivate/{brandId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -807,19 +897,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/brands:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-brands/list:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     get:
       operationId: listItemBrands
       responses:
@@ -844,6 +928,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/item-brands/replace/{itemId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     put:
       operationId: replaceItemBrands
       requestBody:
@@ -874,10 +977,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/brands/{brandId}:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-brands/add/{itemId}/{brandId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -917,6 +1020,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-brands/remove/{itemId}/{brandId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: brandId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: removeItemBrand
       responses:
@@ -941,10 +1063,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-definitions/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -980,9 +1102,17 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-definitions/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listAttributes
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: code
@@ -1023,10 +1153,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}:
+  /api/v1/attribute-definitions/get/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1060,6 +1188,19 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-definitions/update/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateAttribute
       requestBody:
@@ -1092,10 +1233,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-definitions/activate/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1129,10 +1270,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-definitions/deactivate/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1166,19 +1307,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/options:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-options/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: attributeId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     post:
       operationId: createOption
       requestBody:
@@ -1209,9 +1344,23 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-options/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listOptions
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: attributeId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
       - name: code
         in: query
         schema:
@@ -1245,10 +1394,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}:
+  /api/v1/attribute-options/get/{attributeId}/{optionId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1288,6 +1435,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-options/update/{attributeId}/{optionId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: optionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateOption
       requestBody:
@@ -1318,10 +1484,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-options/activate/{attributeId}/{optionId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1361,10 +1527,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/attribute-options/deactivate/{attributeId}/{optionId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1404,19 +1570,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-attribute-configurations/list:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     get:
       operationId: listItemAttributeConfigurations
       responses:
@@ -1441,10 +1601,16 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations/{attributeId}:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/item-attribute-configurations/set/{itemId}/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1490,6 +1656,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-attribute-configurations/update/{itemId}/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: patchItemAttributeConfiguration
       requestBody:
@@ -1520,6 +1705,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-attribute-configurations/remove/{itemId}/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: removeItemAttributeConfiguration
       responses:
@@ -1544,19 +1748,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-attribute-values/list:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     get:
       operationId: listItemAttributeValues
       responses:
@@ -1581,10 +1779,16 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values/{attributeId}:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/item-attribute-values/set/{itemId}/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1630,6 +1834,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-attribute-values/clear/{itemId}/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: clearItemAttributeValue
       responses:
@@ -1654,19 +1877,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     post:
       operationId: createVariant
       requestBody:
@@ -1699,9 +1916,23 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listVariants
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: sku
@@ -1734,10 +1965,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}:
+  /api/v1/variants/get/{itemId}/{variantId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1777,6 +2006,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/update/{itemId}/{variantId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateVariant
       requestBody:
@@ -1809,10 +2057,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/variants:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/lookup:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1820,6 +2068,7 @@ paths:
       operationId: lookupVariantBySkuOrBarcode
       description: Exactly one of sku or barcode is required. Barcode type disambiguates candidates.
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - name: sku
         in: query
         required: false
@@ -1864,25 +2113,11 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values:
+  /api/v1/variant-attribute-values/list:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: variantId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     get:
       operationId: listVariantAttributeValues
       responses:
@@ -1907,6 +2142,37 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: variantId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/variant-attribute-values/batch-update/{itemId}/{variantId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     put:
       operationId: batchUpdateVariantAttributeValues
       requestBody:
@@ -1937,10 +2203,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values/{attributeId}:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-attribute-values/set/{itemId}/{variantId}/{attributeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -1992,6 +2258,31 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-attribute-values/clear/{itemId}/{variantId}/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: clearVariantAttributeValue
       responses:
@@ -2016,10 +2307,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/activate/{itemId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2053,10 +2344,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/activate/{itemId}/{variantId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2096,10 +2387,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/deactivate/{itemId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2131,10 +2422,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/deactivate/{itemId}/{variantId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2172,10 +2463,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/archive:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/archive/{itemId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2207,10 +2498,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/archive:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variants/archive/{itemId}/{variantId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2248,25 +2539,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-barcodes/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    - name: variantId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     post:
       operationId: createBarcode
       requestBody:
@@ -2297,9 +2576,29 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-barcodes/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listBarcodes
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: variantId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: barcodeType
@@ -2332,10 +2631,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}:
+  /api/v1/variant-barcodes/get/{itemId}/{variantId}/{barcodeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2381,6 +2678,31 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-barcodes/update/{itemId}/{variantId}/{barcodeId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: barcodeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateBarcodeStatus
       requestBody:
@@ -2411,10 +2733,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}/activate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-barcodes/activate/{itemId}/{variantId}/{barcodeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2460,10 +2782,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}/deactivate:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/variant-barcodes/deactivate/{itemId}/{variantId}/{barcodeId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2509,19 +2831,13 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/media:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-media/create:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
-    - name: itemId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
     post:
       operationId: createMedia
       requestBody:
@@ -2552,9 +2868,23 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-media/list:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
     get:
       operationId: listMedia
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+      - name: itemId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: variantId
@@ -2584,10 +2914,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/media/{mediaId}:
+  /api/v1/item-media/get/{itemId}/{mediaId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2627,6 +2955,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-media/update/{itemId}/{mediaId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     patch:
       operationId: updateMedia
       requestBody:
@@ -2657,6 +3004,25 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-media/delete/{itemId}/{mediaId}:
+    parameters:
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     delete:
       operationId: deleteMedia
       responses:
@@ -2681,10 +3047,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/{itemId}/media/order:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/item-media/reorder/{itemId}:
     parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2724,9 +3090,10 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/catalog-items/search:
+      parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
+  /api/v1/catalog-items/search:
     parameters:
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2760,9 +3127,12 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/catalog-items/groupings:
+      parameters:
+      - $ref: '#/components/parameters/OptionalSelectedCompany'
+      description: Read-only authorized query. Company-Id restricts the query when present; otherwise
+        the scope is Authorized-Company-Ids. Company selection is header-only.
+  /api/v1/catalog-items/group:
     parameters:
-    - $ref: '#/components/parameters/SelectedCompany'
     - $ref: '#/components/parameters/AuthorizedCompanies'
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
@@ -2796,16 +3166,14 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
-  /v1/companies/{companyId}/catalog-items/groupings:
-    parameters:
-    - $ref: '#/components/parameters/CompanyId'
-    - $ref: '#/components/parameters/SelectedCompany'
-    - $ref: '#/components/parameters/AuthorizedCompanies'
-    - $ref: '#/components/parameters/Actor'
-    - $ref: '#/components/parameters/ProcessId'
+      parameters:
+      - $ref: '#/components/parameters/OptionalSelectedCompany'
+      description: Read-only authorized query. Company-Id restricts the query when present; otherwise
+        the scope is Authorized-Company-Ids. Company selection is header-only.
     get:
       operationId: groupCompanyCatalogItems
       parameters:
+      - $ref: '#/components/parameters/SelectedCompany'
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: code
@@ -2908,25 +3276,20 @@ paths:
           $ref: '#/components/responses/InternalError'
 components:
   parameters:
-    CompanyId:
-      name: companyId
-      in: path
+    SelectedCompany:
+      name: Company-Id
+      in: header
       required: true
       schema:
         type: string
         format: uuid
-    SelectedCompany:
-      name: Company-Id
-      in: header
-      required: false
-      schema:
-        type: string
-        format: uuid
+      description: Selected company; must belong to Authorized-Company-Ids.
     AuthorizedCompanies:
       name: Authorized-Company-Ids
       in: header
       required: true
-      description: Trusted BFF supplied comma-separated list of 1 to 100 distinct canonical lowercase UUIDs.
+      description: Trusted BFF supplied comma-separated list of 1 to 100 distinct canonical lowercase
+        UUIDs.
       schema:
         type: string
         maxLength: 3699
@@ -2960,6 +3323,15 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    OptionalSelectedCompany:
+      name: Company-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+      description: Optional selection restricts results to that authorized company. Omission uses the
+        authorized header scope.
   headers:
     ProcessId:
       description: Echo of the valid incoming correlation identifier.
@@ -3079,16 +3451,7 @@ components:
     CatalogSearchRequest:
       type: object
       additionalProperties: false
-      required:
-      - companyIds
       properties:
-        companyIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-          maxItems: 100
-          uniqueItems: true
         filters:
           $ref: '#/components/schemas/CatalogSearchFilters'
         page:
@@ -3104,16 +3467,8 @@ components:
       type: object
       additionalProperties: false
       required:
-      - companyIds
       - groupBy
       properties:
-        companyIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-          maxItems: 100
-          uniqueItems: true
         filters:
           $ref: '#/components/schemas/CatalogSearchFilters'
         page:
@@ -3295,8 +3650,12 @@ components:
       type: object
       additionalProperties: false
       required:
+      - itemId
       - mediaReference
       properties:
+        itemId:
+          type: string
+          format: uuid
         mediaReference:
           type: string
           minLength: 1
@@ -3511,9 +3870,17 @@ components:
       type: object
       additionalProperties: false
       required:
+      - itemId
+      - variantId
       - barcode
       - barcodeType
       properties:
+        itemId:
+          type: string
+          format: uuid
+        variantId:
+          type: string
+          format: uuid
         barcode:
           type: string
           minLength: 1
@@ -3659,9 +4026,13 @@ components:
       type: object
       additionalProperties: false
       required:
+      - itemId
       - sku
       - unitOfMeasureCode
       properties:
+        itemId:
+          type: string
+          format: uuid
         sku:
           type: string
           minLength: 1
@@ -3883,8 +4254,7 @@ components:
           const: DECIMAL
         value:
           type: number
-          description: Exact DECIMAL(24,8), no rounding; at most 16 integral digits and
-            8 fractional digits.
+          description: Exact DECIMAL(24,8), no rounding; at most 16 integral digits and 8 fractional digits.
     AttributeValueBoolean:
       type: object
       additionalProperties: false
@@ -4342,9 +4712,13 @@ components:
       type: object
       additionalProperties: false
       required:
+      - attributeId
       - code
       - label
       properties:
+        attributeId:
+          type: string
+          format: uuid
         code:
           type: string
           minLength: 1
@@ -4688,31 +5062,51 @@ components:
       required:
       - code
       - name
-      properties: &id001
-        code: &id002
+      properties:
+        code:
           type: string
           minLength: 1
           maxLength: 64
-        name: &id003
+        name:
           type: string
           minLength: 1
           maxLength: 150
-        description: &id004
+        description:
           type:
           - string
           - 'null'
-        parentId: &id005
+        parentId:
           type:
           - string
           - 'null'
           format: uuid
-        sortOrder: &id006
+        sortOrder:
           type: integer
           minimum: 0
     PatchCategory:
       type: object
       additionalProperties: false
-      properties: *id001
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type:
+          - string
+          - 'null'
+        parentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        sortOrder:
+          type: integer
+          minimum: 0
     CatalogCategory:
       type: object
       additionalProperties: false
@@ -4736,11 +5130,26 @@ components:
         companyId:
           type: string
           format: uuid
-        code: *id002
-        name: *id003
-        description: *id004
-        parentId: *id005
-        sortOrder: *id006
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type:
+          - string
+          - 'null'
+        parentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        sortOrder:
+          type: integer
+          minimum: 0
         isActive:
           type: boolean
         createdAt:
@@ -4900,33 +5309,71 @@ components:
           uniqueItems: true
     ItemType:
       type: string
-      enum: [PHYSICAL_PRODUCT, DIGITAL_PRODUCT, SERVICE]
+      enum:
+      - PHYSICAL_PRODUCT
+      - DIGITAL_PRODUCT
+      - SERVICE
     CatalogStatus:
       type: string
-      enum: [DRAFT, ACTIVE, INACTIVE, ARCHIVED]
+      enum:
+      - DRAFT
+      - ACTIVE
+      - INACTIVE
+      - ARCHIVED
     CreateItem:
       type: object
       additionalProperties: false
-      required: [code, name, itemType]
+      required:
+      - code
+      - name
+      - itemType
       properties:
-        code: {type: string, minLength: 1, maxLength: 64}
-        name: {type: string, minLength: 1, maxLength: 200}
-        description: {type: [string, 'null']}
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type:
+          - string
+          - 'null'
         itemType:
           $ref: '#/components/schemas/ItemType'
     PatchItem:
       type: object
       additionalProperties: false
       properties:
-        code: {type: string, minLength: 1, maxLength: 64}
-        name: {type: string, minLength: 1, maxLength: 200}
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
         description:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
           description: Explicit null clears the description; omitted leaves it unchanged.
     CatalogItem:
       type: object
       additionalProperties: false
-      required: [id, companyId, code, name, description, itemType, status, createdAt, createdBy, updatedAt, updatedBy]
+      required:
+      - id
+      - companyId
+      - code
+      - name
+      - description
+      - itemType
+      - status
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
       properties:
         mediaPreview:
           type: array
@@ -4934,48 +5381,83 @@ components:
           description: Bounded detail-only opaque reference preview.
           items:
             $ref: '#/components/schemas/MediaPreview'
-        id: {type: string, format: uuid}
-        companyId: {type: string, format: uuid}
-        code: {type: string}
-        name: {type: string}
-        description: {type: [string, 'null']}
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
         itemType:
           $ref: '#/components/schemas/ItemType'
         status:
           $ref: '#/components/schemas/CatalogStatus'
-        createdAt: {type: string, format: date-time}
-        createdBy: {type: string}
-        updatedAt: {type: string, format: date-time}
-        updatedBy: {type: string}
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
     ItemEnvelope:
       type: object
-      required: [status, code, data]
+      required:
+      - status
+      - code
+      - data
       properties:
-        status: {type: integer}
-        code: {type: string}
+        status:
+          type: integer
+        code:
+          type: string
         data:
           $ref: '#/components/schemas/CatalogItem'
     ItemPageEnvelope:
       type: object
-      required: [status, code, data]
+      required:
+      - status
+      - code
+      - data
       properties:
-        status: {type: integer}
-        code: {type: string}
+        status:
+          type: integer
+        code:
+          type: string
         data:
           type: object
-          required: [items, page, limit, total]
+          required:
+          - items
+          - page
+          - limit
+          - total
           properties:
             items:
               type: array
               items:
                 $ref: '#/components/schemas/CatalogItem'
-            page: {type: integer}
-            limit: {type: integer}
-            total: {type: integer, format: int64}
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+              format: int64
     Error:
       type: object
       additionalProperties: false
-      required: [status, code]
+      required:
+      - status
+      - code
       properties:
         status:
           type: integer
@@ -4984,7 +5466,10 @@ components:
     Success:
       type: object
       additionalProperties: false
-      required: [status, code, data]
+      required:
+      - status
+      - code
+      - data
       properties:
         status:
           type: integer
@@ -4993,7 +5478,11 @@ components:
         data: {}
     Page:
       type: object
-      required: [items, page, limit, total]
+      required:
+      - items
+      - page
+      - limit
+      - total
       properties:
         items:
           type: array

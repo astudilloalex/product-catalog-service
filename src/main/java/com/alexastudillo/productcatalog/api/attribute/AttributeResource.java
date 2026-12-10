@@ -13,25 +13,25 @@ import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestResponse;
 import java.util.UUID;
 
-@Path("/v1/companies/{companyId}/attribute-definitions")
+@Path("/api/v1/attribute-definitions")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class AttributeResource {
     @Inject AttributeUseCases useCases;
     @Inject RequestContext context;
-    @POST public Uni<RestResponse<Envelope<AttributeResponse>>> create(@Valid @NotNull CreateAttributeRequest request) {
+    @POST @Path("/create") public Uni<RestResponse<Envelope<AttributeResponse>>> create(@Valid @NotNull CreateAttributeRequest request) {
         return useCases.create(context.companyId(),request.toDomain()).map(value ->
                 RestResponse.status(RestResponse.Status.CREATED,Envelope.success(201,"ATTRIBUTE_CREATED",AttributeResponse.from(value))));
     }
-    @GET @Path("/{attributeId}") public Uni<Envelope<AttributeResponse>> get(@PathParam("attributeId") String id) {
+    @GET @Path("/get/{attributeId}") public Uni<Envelope<AttributeResponse>> get(@PathParam("attributeId") String id) {
         return useCases.find(context.companyId(),attributeId(id)).map(value -> Envelope.success(200,"OK",AttributeResponse.from(value)));
     }
-    @PATCH @Path("/{attributeId}") public Uni<Envelope<AttributeResponse>> update(@PathParam("attributeId") String id,@NotNull PatchAttributeRequest request) {
+    @PATCH @Path("/update/{attributeId}") public Uni<Envelope<AttributeResponse>> update(@PathParam("attributeId") String id,@NotNull PatchAttributeRequest request) {
         return useCases.update(context.companyId(),attributeId(id),request.toCommand())
                 .map(value -> Envelope.success(200,"ATTRIBUTE_UPDATED",AttributeResponse.from(value)));
     }
-    @POST @Path("/{attributeId}/activate") public Uni<Envelope<AttributeResponse>> activate(@PathParam("attributeId") String id) { return active(id,true); }
-    @POST @Path("/{attributeId}/deactivate") public Uni<Envelope<AttributeResponse>> deactivate(@PathParam("attributeId") String id) { return active(id,false); }
-    @GET public Uni<Envelope<PageResult<AttributeResponse>>> list(@BeanParam Parameters params) {
+    @POST @Path("/activate/{attributeId}") public Uni<Envelope<AttributeResponse>> activate(@PathParam("attributeId") String id) { return active(id,true); }
+    @POST @Path("/deactivate/{attributeId}") public Uni<Envelope<AttributeResponse>> deactivate(@PathParam("attributeId") String id) { return active(id,false); }
+    @GET @Path("/list") public Uni<Envelope<PageResult<AttributeResponse>>> list(@BeanParam Parameters params) {
         return useCases.list(context.companyId(),params.filters(),ApiInputs.page(params.page,params.limit)).map(page ->
                 Envelope.success(200,"OK",new PageResult<>(page.items().stream().map(AttributeResponse::from).toList(),page.page(),page.limit(),page.total())));
     }

@@ -11,25 +11,25 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.*;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations")
+@Path("/api/v1/item-attribute-configurations")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class ConfigurationResource {
     @Inject ConfigurationUseCases useCases;
     @Inject RequestContext context;
-    @GET public Uni<Envelope<List<ConfigurationResponse>>> list(@PathParam("itemId") String item) {
+    @GET @Path("/list") public Uni<Envelope<List<ConfigurationResponse>>> list(@QueryParam("itemId") String item) {
         return useCases.list(context.companyId(),item(item)).map(values -> Envelope.success(200,"OK",values.stream().map(ConfigurationResponse::from).toList()));
     }
-    @PUT @Path("/{attributeId}") public Uni<Envelope<ConfigurationResponse>> put(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
+    @PUT @Path("/set/{itemId}/{attributeId}") public Uni<Envelope<ConfigurationResponse>> put(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
                                                                                @Valid @NotNull PutConfigurationRequest request) {
         return useCases.put(context.companyId(),item(item),attribute(attribute),request.toDomain())
                 .map(value -> Envelope.success(200,"CONFIGURATION_SAVED",ConfigurationResponse.from(value)));
     }
-    @PATCH @Path("/{attributeId}") public Uni<Envelope<ConfigurationResponse>> patch(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
+    @PATCH @Path("/update/{itemId}/{attributeId}") public Uni<Envelope<ConfigurationResponse>> patch(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
                                                                                    @NotNull PatchConfigurationRequest request) {
         return useCases.patch(context.companyId(),item(item),attribute(attribute),request.toCommand())
                 .map(value -> Envelope.success(200,"CONFIGURATION_SAVED",ConfigurationResponse.from(value)));
     }
-    @DELETE @Path("/{attributeId}") public Uni<Envelope<Void>> delete(@PathParam("itemId") String item,@PathParam("attributeId") String attribute) {
+    @DELETE @Path("/remove/{itemId}/{attributeId}") public Uni<Envelope<Void>> delete(@PathParam("itemId") String item,@PathParam("attributeId") String attribute) {
         return useCases.delete(context.companyId(),item(item),attribute(attribute))
                 .replaceWith(Envelope.success(200,"CONFIGURATION_REMOVED",null));
     }

@@ -48,9 +48,13 @@ record TrustedRequestHeaders(CompanyId companyId, Set<CompanyId> authorizedCompa
         throw CatalogException.invalid(code);
     }
 
-    TrustedRequestHeaders forCompany(CompanyId pathCompany) {
-        if (!authorizedCompanies.contains(pathCompany)) throw CatalogException.notFound();
-        if (companyId != null && !companyId.equals(pathCompany)) throw CatalogException.notFound();
-        return new TrustedRequestHeaders(pathCompany, authorizedCompanies, actor, processId);
+    CompanyId requireSelection() {
+        if (companyId == null) throw CatalogException.invalid("MISSING_COMPANY_ID");
+        return companyId;
+    }
+
+    List<CompanyId> queryCompanies() {
+        if (companyId != null) return List.of(companyId);
+        return authorizedCompanies.stream().sorted(Comparator.comparing(CompanyId::value)).toList();
     }
 }

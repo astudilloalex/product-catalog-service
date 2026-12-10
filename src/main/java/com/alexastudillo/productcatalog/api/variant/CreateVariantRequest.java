@@ -11,7 +11,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.*;
 
-public record CreateVariantRequest(@NotBlank String sku,String name,@NotBlank String unitOfMeasureCode,
+public record CreateVariantRequest(@NotBlank String itemId,@NotBlank String sku,String name,@NotBlank String unitOfMeasureCode,
                                    JsonNode contentQuantity,String contentUnitOfMeasureCode,
                                    @Size(max=1000) List<@Valid @NotNull AxisInput> axisValues) {
     public record AxisInput(@NotBlank String attributeId,@Valid @NotNull AttributeValueInput value) {}

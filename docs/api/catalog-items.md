@@ -1,8 +1,14 @@
 # Catalog items
 
-Use the shared trusted-company headers for every route. POST and GET
-`/v1/companies/{companyId}/catalog-items`; GET and PATCH
-`/v1/companies/{companyId}/catalog-items/{itemId}`.
+Use the shared trusted-company headers for every route, including the
+selected `Company-Id`.
+
+- POST `/api/v1/catalog-items/create`
+- GET `/api/v1/catalog-items/list`
+- GET `/api/v1/catalog-items/get/{itemId}`
+- PATCH `/api/v1/catalog-items/update/{itemId}`
+
+See [lifecycle](lifecycle.md) for explicit activation/deactivation/archive.
 
 Create accepts code, name, optional description, and itemType
 (PHYSICAL_PRODUCT, DIGITAL_PRODUCT, SERVICE). New items are DRAFT and their

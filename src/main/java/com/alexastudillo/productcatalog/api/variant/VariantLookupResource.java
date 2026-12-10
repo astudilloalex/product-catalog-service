@@ -10,13 +10,13 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
-@Path("/v1/companies/{companyId}/variants")
+@Path("/api/v1/variants")
 @Produces(MediaType.APPLICATION_JSON)
 public class VariantLookupResource {
     @Inject VariantUseCases useCases;
     @Inject BarcodeUseCases barcodes;
     @Inject RequestContext context;
-    @GET public Uni<Envelope<VariantResponse>> lookup(@BeanParam LookupParameters params) {
+    @GET @Path("/lookup") public Uni<Envelope<VariantResponse>> lookup(@BeanParam LookupParameters params) {
         if((params.sku==null)==(params.barcode==null)) throw CatalogException.invalid("INVALID_VARIANT_LOOKUP");
         if(params.sku!=null && (params.barcodeType!=null || params.includeInactive!=null)) {
             throw CatalogException.invalid("INVALID_VARIANT_LOOKUP");

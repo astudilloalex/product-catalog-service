@@ -1,10 +1,13 @@
 # Item attribute configuration
 
-GET /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations
-returns ordered configurations (sortOrder then attributeId) with scope,
-isRequired, isVariantAxis and application audit. The resource
-/{attributeId} supports PUT (upsert desired configuration), PATCH (only
-supplied fields change), and DELETE (idempotent safe removal). A configuration
+GET `/api/v1/item-attribute-configurations/list?itemId={itemId}` returns
+ordered configurations (sortOrder then attributeId) with scope,
+isRequired, isVariantAxis and application audit. Use PUT
+`/api/v1/item-attribute-configurations/set/{itemId}/{attributeId}` to upsert,
+PATCH `/api/v1/item-attribute-configurations/update/{itemId}/{attributeId}`
+for partial changes, and DELETE
+`/api/v1/item-attribute-configurations/remove/{itemId}/{attributeId}`
+for idempotent safe removal. A configuration
 is uniquely identified by company+item+attribute. Defaults for PUT:
 isRequired=false, isVariantAxis=false, sortOrder=0. PATCH cannot null out
 required configuration properties.

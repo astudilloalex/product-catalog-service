@@ -1,8 +1,8 @@
 # Catalog variants and presentation identity
 
-POST /v1/companies/{companyId}/catalog-items/{itemId}/variants creates an
-explicit DRAFT variant for any item type. Required fields: SKU (trimmed,
-case-sensitive, company-unique) and unitOfMeasureCode. Optional name,
+POST `/api/v1/variants/create` creates an explicit DRAFT variant for any item
+type. Required JSON fields: itemId, SKU (trimmed, case-sensitive,
+company-unique) and unitOfMeasureCode. Optional name,
 contentQuantity and contentUnitOfMeasureCode; the last two must both be
 present or absent. Content quantity must be positive and exactly representable
 as DECIMAL(24,8). Both unit codes are validated through the measurement
@@ -17,9 +17,11 @@ Other descriptive attributes may be incomplete until activation. The
 variant and its typed axis rows commit together. No implicit default
 variant or unknown measurement reference is generated.
 
-GET/list and PATCH /{variantId} are company/item scoped; list filters SKU
-and status and orders by SKU then ID. GET /v1/companies/{companyId}/variants?sku=...
-looks up one variant by its company-scoped SKU. Every view includes the
+GET `/api/v1/variants/get/{itemId}/{variantId}` and PATCH
+`/api/v1/variants/update/{itemId}/{variantId}` are company/item scoped.
+GET `/api/v1/variants/list?itemId={itemId}` filters SKU and status and
+orders by SKU then ID. GET `/api/v1/variants/lookup?sku=...` looks up one
+variant by its company-scoped SKU. Every view includes the
 distinct brandIds inherited from the master item; variants have no separate
 brand assignment. PATCH permits optional name changes, and SKU/presentation
 identity changes only while DRAFT. Explicit null clears name or both content
