@@ -44,39 +44,98 @@ paths:
           $ref: '#/components/responses/InternalError'
     get:
       operationId: listCatalogItems
-      summary: List items within an authorized company
       parameters:
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Limit'
-        - name: brandId
-          in: query
-          schema: {type: string, format: uuid}
-        - name: code
-          in: query
-          schema: {type: string, maxLength: 64}
-        - name: name
-          in: query
-          description: Case-insensitive literal substring.
-          schema: {type: string, maxLength: 200}
-        - name: itemType
-          in: query
-          schema:
-            $ref: '#/components/schemas/ItemType'
-        - name: status
-          in: query
-          schema:
-            $ref: '#/components/schemas/CatalogStatus'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: code
+        in: query
+        schema:
+          type: string
+          maxLength: 64
+      - name: name
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+      - name: itemType
+        in: query
+        schema:
+          $ref: '#/components/schemas/ItemType'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CatalogStatus'
+      - name: categoryId
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+      - name: categoryMatch
+        in: query
+        schema:
+          $ref: '#/components/schemas/SearchMatchMode'
+      - name: brandId
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+      - name: brandMatch
+        in: query
+        schema:
+          $ref: '#/components/schemas/SearchMatchMode'
+      - name: variantSku
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      - name: barcode
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      - name: barcodeType
+        in: query
+        schema:
+          $ref: '#/components/schemas/BarcodeType'
+      - name: available
+        in: query
+        schema:
+          type: boolean
+      - name: attributeFilter
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            maxLength: 2048
+            description: JSON encoded SearchAttributeFilter
+          maxItems: 10
       responses:
         '200':
-          description: Stable page ordered by name and ID.
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ItemPageEnvelope'
+                $ref: '#/components/schemas/CatalogSearchPageEnvelope'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '503':
           $ref: '#/components/responses/Unavailable'
         '500':
@@ -2665,6 +2724,188 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/catalog-items/search:
+    parameters:
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    post:
+      operationId: searchCatalogItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogSearchRequest'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogSearchPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/catalog-items/groupings:
+    parameters:
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    post:
+      operationId: groupCatalogItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogGroupingRequest'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchGroupPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/groupings:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    get:
+      operationId: groupCompanyCatalogItems
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: code
+        in: query
+        schema:
+          type: string
+          maxLength: 64
+      - name: name
+        in: query
+        schema:
+          type: string
+          maxLength: 200
+      - name: itemType
+        in: query
+        schema:
+          $ref: '#/components/schemas/ItemType'
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CatalogStatus'
+      - name: categoryId
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+      - name: categoryMatch
+        in: query
+        schema:
+          $ref: '#/components/schemas/SearchMatchMode'
+      - name: brandId
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+      - name: brandMatch
+        in: query
+        schema:
+          $ref: '#/components/schemas/SearchMatchMode'
+      - name: variantSku
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      - name: barcode
+        in: query
+        schema:
+          type: string
+          maxLength: 100
+      - name: barcodeType
+        in: query
+        schema:
+          $ref: '#/components/schemas/BarcodeType'
+      - name: available
+        in: query
+        schema:
+          type: boolean
+      - name: attributeFilter
+        in: query
+        schema:
+          type: array
+          items:
+            type: string
+            maxLength: 2048
+            description: JSON encoded SearchAttributeFilter
+          maxItems: 10
+      - name: groupBy
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/SearchGroupKind'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchGroupPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -2726,6 +2967,330 @@ components:
         type: string
         format: uuid
   schemas:
+    SearchMatchMode:
+      type: string
+      enum:
+      - ANY
+      - ALL
+    SearchGroupKind:
+      type: string
+      enum:
+      - BRAND
+      - CATEGORY
+    SearchAttributeFilter:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+        - attributeId
+        - scope
+        - operator
+        - value
+        properties:
+          attributeId:
+            type: string
+            format: uuid
+          scope:
+            $ref: '#/components/schemas/AttributeScope'
+          operator:
+            type: string
+            enum:
+            - EQ
+            - ANY
+            - ALL
+          value:
+            $ref: '#/components/schemas/AttributeValuePayload'
+      - type: object
+        additionalProperties: false
+        required:
+        - attributeId
+        - scope
+        - operator
+        - rangeType
+        properties:
+          attributeId:
+            type: string
+            format: uuid
+          scope:
+            $ref: '#/components/schemas/AttributeScope'
+          operator:
+            type: string
+            const: RANGE
+          rangeType:
+            type: string
+            enum:
+            - INTEGER
+            - DECIMAL
+          minimum:
+            type:
+            - number
+            - 'null'
+          maximum:
+            type:
+            - number
+            - 'null'
+    CatalogSearchFilters:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 200
+        itemType:
+          $ref: '#/components/schemas/ItemType'
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        categoryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+        categoryMatch:
+          $ref: '#/components/schemas/SearchMatchMode'
+        brandIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 50
+          uniqueItems: true
+        brandMatch:
+          $ref: '#/components/schemas/SearchMatchMode'
+        variantSku:
+          type: string
+          maxLength: 100
+        barcode:
+          type: string
+          maxLength: 100
+        barcodeType:
+          $ref: '#/components/schemas/BarcodeType'
+        available:
+          type: boolean
+        attributeFilters:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchAttributeFilter'
+          maxItems: 10
+    CatalogSearchRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - companyIds
+      properties:
+        companyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          uniqueItems: true
+        filters:
+          $ref: '#/components/schemas/CatalogSearchFilters'
+        page:
+          type: integer
+          minimum: 0
+          default: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    CatalogGroupingRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - companyIds
+      - groupBy
+      properties:
+        companyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 100
+          uniqueItems: true
+        filters:
+          $ref: '#/components/schemas/CatalogSearchFilters'
+        page:
+          type: integer
+          minimum: 0
+          default: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        groupBy:
+          $ref: '#/components/schemas/SearchGroupKind'
+    CatalogSearchSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - companyId
+      - code
+      - name
+      - description
+      - itemType
+      - status
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      - categoryIds
+      - brandIds
+      - effectiveAvailable
+      - mediaReference
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        itemType:
+          $ref: '#/components/schemas/ItemType'
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+        categoryIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+        brandIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+        effectiveAvailable:
+          type: boolean
+        mediaReference:
+          type:
+          - string
+          - 'null'
+    CatalogSearchPageEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - items
+          - page
+          - limit
+          - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CatalogSearchSummary'
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+              format: int64
+    SearchGroupCount:
+      type: object
+      additionalProperties: false
+      required:
+      - companyId
+      - groupId
+      - code
+      - name
+      - itemCount
+      properties:
+        companyId:
+          type: string
+          format: uuid
+        groupId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        code:
+          type:
+          - string
+          - 'null'
+        name:
+          type:
+          - string
+          - 'null'
+        itemCount:
+          type: integer
+          format: int64
+    SearchGroupPageEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - groups
+          - page
+          - limit
+          - totalGroups
+          - distinctItemTotal
+          properties:
+            groups:
+              type: array
+              items:
+                $ref: '#/components/schemas/SearchGroupCount'
+              maxItems: 100
+            page:
+              type: integer
+            limit:
+              type: integer
+            totalGroups:
+              type: integer
+              format: int64
+            distinctItemTotal:
+              type: integer
+              format: int64
     CreateMedia:
       type: object
       additionalProperties: false
