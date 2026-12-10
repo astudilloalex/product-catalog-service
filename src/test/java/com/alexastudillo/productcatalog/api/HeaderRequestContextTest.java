@@ -1,47 +1,60 @@
 package com.alexastudillo.productcatalog.api;
 
-import jakarta.ws.rs.BadRequestException;
-import jakarta.ws.rs.core.HttpHeaders;
+import com.alexastudillo.productcatalog.application.CatalogException;
+import com.alexastudillo.productcatalog.domain.CompanyId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-
+import java.util.List;
 import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class HeaderRequestContextTest {
+    private static final String FIRST = "00000000-0000-0000-0000-000000000001";
+    private static final String SECOND = "00000000-0000-0000-0000-000000000002";
+    private static final String PROCESS = "00000000-0000-0000-0000-000000000003";
+
     @Test
-    void separatesCompanies() {
-        var first = context("00000000-0000-0000-0000-000000000001");
-        var second = context("00000000-0000-0000-0000-000000000002");
-        assertEquals(new UUID(0, 1), first.companyId().value());
-        assertNotEquals(first.companyId(), second.companyId());
+    void validatesScopeAndActor() {
+        var context = TrustedRequestHeaders.parse(List.of(FIRST), List.of(FIRST + "," + SECOND),
+                List.of("employee-42"), List.of(PROCESS));
+        assertEquals(new CompanyId(UUID.fromString(FIRST)), context.companyId());
+        assertEquals("employee-42", context.actor());
+        assertEquals(UUID.fromString(PROCESS), context.processId());
+        assertEquals(2, context.authorizedCompanies().size());
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "invalid", "0-0-0-0-1"})
-    void rejectsInvalidHeader(String value) {
-        var error = assertThrows(BadRequestException.class, () -> context(value).companyId());
-        assertEquals("A valid Company-Id header is required", error.getMessage());
+    @ValueSource(strings = {"123", "operator", "00000000-0000-0000-0000-000000000001"})
+    void acceptsNonBlankActorIdentifiers(String actor) {
+        var parsed = TrustedRequestHeaders.parse(List.of(), List.of(FIRST), List.of(actor), List.of(PROCESS));
+        assertEquals(actor, parsed.actor());
+        assertEquals(new CompanyId(UUID.fromString(FIRST)), parsed.forCompany(new CompanyId(UUID.fromString(FIRST))).companyId());
     }
 
     @Test
-    void rejectsLegacyPrefixedHeader() {
+    void requiresAllExplicitCompaniesInScope() {
         var context = new HeaderRequestContext();
-        context.headers = mock(HttpHeaders.class);
-        when(context.headers.getHeaderString("X-Company-Id"))
-                .thenReturn("00000000-0000-0000-0000-000000000001");
-        assertThrows(BadRequestException.class, context::companyId);
+        var first = new CompanyId(UUID.fromString(FIRST));
+        var second = new CompanyId(UUID.fromString(SECOND));
+        context.initialize(TrustedRequestHeaders.parse(List.of(), List.of(FIRST), List.of("123"), List.of(PROCESS)));
+        assertDoesNotThrow(() -> context.requireCompanies(List.of(first)));
+        assertEquals(CatalogException.Kind.NOT_FOUND,
+                assertThrows(CatalogException.class, () -> context.requireCompanies(List.of(first, second))).kind());
     }
 
-    private HeaderRequestContext context(String value) {
-        var context = new HeaderRequestContext();
-        context.headers = mock(HttpHeaders.class);
-        when(context.headers.getHeaderString("Company-Id")).thenReturn(value);
-        return context;
+    @ParameterizedTest
+    @ValueSource(strings = {"", " ", "invalid", "0-0-0-0-1", "*"})
+    void rejectsInvalidScope(String value) {
+        assertThrows(CatalogException.class, () ->
+                TrustedRequestHeaders.parse(List.of(), List.of(value), List.of("123"), List.of(PROCESS)));
+    }
+
+    @Test
+    void rejectsDuplicateHeaderAndOutOfScopeSelection() {
+        assertThrows(CatalogException.class, () ->
+                TrustedRequestHeaders.parse(List.of(FIRST, FIRST), List.of(FIRST), List.of("123"), List.of(PROCESS)));
+        assertThrows(CatalogException.class, () ->
+                TrustedRequestHeaders.parse(List.of(SECOND), List.of(FIRST), List.of("123"), List.of(PROCESS)));
     }
 }
