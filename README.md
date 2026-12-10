@@ -11,7 +11,7 @@ Requirements: Java 25 and Docker for infrastructure checks. The checked-in Gradl
 ./gradlew quarkusDev
 ```
 
-The default test and build tasks require no PostgreSQL or RabbitMQ. Dev mode starts an isolated PostgreSQL 19 Dev Service when no database URL is supplied. Management endpoints are on port 9000: `/q/health` and `/q/metrics`. OpenAPI is served on the application port (8080) at `/q/openapi`. No business endpoints are implemented yet.
+The default test and build tasks require no PostgreSQL or RabbitMQ. Dev mode starts an isolated PostgreSQL 19 Dev Service when no database URL is supplied. Management endpoints are on port 9000: `/q/health` and `/q/metrics`. OpenAPI is served on the application port (8080) at `/q/openapi`. Catalog item endpoints are available under `/v1/companies/{companyId}/catalog-items`; see [catalog item API](docs/api/catalog-items.md).
 
 ### Integration tests
 

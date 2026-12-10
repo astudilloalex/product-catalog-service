@@ -11,6 +11,10 @@ import jakarta.ws.rs.ext.Provider;
 public class ErrorMapper implements ExceptionMapper<Throwable> {
     @Override
     public Response toResponse(Throwable error) {
+        if (error instanceof com.alexastudillo.productcatalog.domain.DomainViolation failure) {
+            return response(failure.kind() == com.alexastudillo.productcatalog.domain.DomainViolation.Kind.CONFLICT ? 409 : 400,
+                    failure.code());
+        }
         if (error instanceof CatalogException failure) {
             return response(status(failure.kind()), failure.code());
         }
