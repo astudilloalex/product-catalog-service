@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @RequestScoped
 public class HeaderRequestContext implements RequestContext {
-    static final String COMPANY_HEADER = "X-Company-Id";
+    static final String COMPANY_HEADER = "Company-Id";
 
     @Inject
     HttpHeaders headers;
@@ -29,7 +29,7 @@ public class HeaderRequestContext implements RequestContext {
             }
             return new CompanyId(id);
         } catch (IllegalArgumentException exception) {
-            throw new BadRequestException("A valid X-Company-Id header is required");
+            throw new BadRequestException("A valid Company-Id header is required");
         }
     }
 }

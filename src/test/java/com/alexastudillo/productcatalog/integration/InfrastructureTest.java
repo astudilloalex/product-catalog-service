@@ -37,11 +37,13 @@ class InfrastructureTest {
     void requestContextIsInjectedAndIsolated() {
         var first = "00000000-0000-0000-0000-000000000001";
         var second = "00000000-0000-0000-0000-000000000002";
-        given().header("X-Company-Id", first).when().get("/test/request-context")
+        given().header("Company-Id", first).when().get("/test/request-context")
                 .then().statusCode(200).body(equalTo(first));
-        given().header("X-Company-Id", second).when().get("/test/request-context")
+        given().header("Company-Id", second).when().get("/test/request-context")
                 .then().statusCode(200).body(equalTo(second));
         given().when().get("/test/request-context").then().statusCode(400);
+        given().header("X-Company-Id", first).when().get("/test/request-context")
+                .then().statusCode(400);
     }
 
     @Test

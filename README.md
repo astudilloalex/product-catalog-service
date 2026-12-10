@@ -41,7 +41,9 @@ java -jar build/quarkus-app/quarkus-run.jar
 docker build -f src/main/docker/Dockerfile.jvm -t product-catalog-service:jvm .
 ```
 
-Flyway owns schema migrations; Hibernate does not generate a schema. There are no broker channels yet, so startup does not require broker connectivity. The service is private behind a trusted BFF; business request metadata is read lazily from `X-Company-Id`, and management endpoints do not require that header.
+Flyway owns schema migrations; Hibernate does not generate a schema. There are no broker channels yet, so startup does not require broker connectivity. The service is private behind a trusted BFF; the bootstrap request context reads the selected company from `Company-Id` (a canonical UUID), without an `X-` prefix. Management endpoints do not require that header.
+
+`Company-Id` identifies the selected company, not an authorization grant. The shared API contract and trusted company-scope validation are defined in [PC-03](https://github.com/astudilloalex/product-catalog-service/issues/3).
 
 ### Native container build
 
