@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "companyId", "aggregateId", "aggregateType", "eventType", "eventVersion", "occurredAt", "payload", "headers"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "source": {"const": "product-catalog-service"},
+    "companyId": {"type": "string", "format": "uuid"},
+    "aggregateId": {"type": "string", "format": "uuid"},
+    "aggregateType": {"type": "string", "minLength": 1, "maxLength": 100},
+    "eventType": {"type": "string", "pattern": "^catalog\\.[a-z-]+\\.[a-z-]+\\.v1$"},
+    "eventVersion": {"const": 1},
+    "occurredAt": {"type": "string", "format": "date-time"},
+    "payload": {"type": "object"},
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "processId"],
+      "properties": {
+        "actorId": {"type": "string", "minLength": 1, "maxLength": 255},
+        "processId": {"type": "string", "format": "uuid"}
+      }
+    }
+  }
+}
