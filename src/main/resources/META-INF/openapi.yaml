@@ -1689,6 +1689,150 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: listVariantAttributeValues
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueListEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      operationId: batchUpdateVariantAttributeValues
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VariantAttributeValueBatch'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueListEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: setVariantAttributeValue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeValuePayload'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: clearVariantAttributeValue
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -1750,6 +1894,31 @@ components:
         type: string
         format: uuid
   schemas:
+    VariantAttributeValueEntry:
+      type: object
+      additionalProperties: false
+      required:
+      - attributeId
+      - value
+      properties:
+        attributeId:
+          type: string
+          format: uuid
+        value:
+          oneOf:
+          - $ref: '#/components/schemas/AttributeValuePayload'
+          - type: 'null'
+    VariantAttributeValueBatch:
+      type: object
+      additionalProperties: false
+      required:
+      - values
+      properties:
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantAttributeValueEntry'
+          maxItems: 1000
     VariantAxisInput:
       type: object
       additionalProperties: false
