@@ -1397,6 +1397,110 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: listItemAttributeValues
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueListEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: setItemAttributeValue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttributeValuePayload'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: clearItemAttributeValue
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttributeValueEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -1458,6 +1562,209 @@ components:
         type: string
         format: uuid
   schemas:
+    AttributeValueText:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: TEXT
+        value:
+          type: string
+          minLength: 1
+    AttributeValueInteger:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: INTEGER
+        value:
+          type: integer
+          format: int64
+    AttributeValueDecimal:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: DECIMAL
+        value:
+          type: number
+          description: Exact DECIMAL(24,8), no rounding; at most 16 integral digits and
+            8 fractional digits.
+    AttributeValueBoolean:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: BOOLEAN
+        value:
+          type: boolean
+    AttributeValueDate:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: DATE
+        value:
+          type: string
+          format: date
+    AttributeValueSingleSelect:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: SINGLE_SELECT
+        value:
+          type: string
+          format: uuid
+    AttributeValueMultiSelect:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - value
+      properties:
+        type:
+          type: string
+          const: MULTI_SELECT
+        value:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+          maxItems: 1000
+    AttributeValuePayload:
+      oneOf:
+      - $ref: '#/components/schemas/AttributeValueText'
+      - $ref: '#/components/schemas/AttributeValueInteger'
+      - $ref: '#/components/schemas/AttributeValueDecimal'
+      - $ref: '#/components/schemas/AttributeValueBoolean'
+      - $ref: '#/components/schemas/AttributeValueDate'
+      - $ref: '#/components/schemas/AttributeValueSingleSelect'
+      - $ref: '#/components/schemas/AttributeValueMultiSelect'
+      discriminator:
+        propertyName: type
+        mapping:
+          TEXT: '#/components/schemas/AttributeValueText'
+          INTEGER: '#/components/schemas/AttributeValueInteger'
+          DECIMAL: '#/components/schemas/AttributeValueDecimal'
+          BOOLEAN: '#/components/schemas/AttributeValueBoolean'
+          DATE: '#/components/schemas/AttributeValueDate'
+          SINGLE_SELECT: '#/components/schemas/AttributeValueSingleSelect'
+          MULTI_SELECT: '#/components/schemas/AttributeValueMultiSelect'
+    AttributeScalarAudit:
+      type: object
+      additionalProperties: false
+      required:
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      properties:
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+    AttributeSelectionAudit:
+      type: object
+      additionalProperties: false
+      required:
+      - optionId
+      - createdAt
+      - createdBy
+      properties:
+        optionId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+    StoredAttributeValue:
+      type: object
+      additionalProperties: false
+      required:
+      - attributeId
+      - value
+      - audit
+      - selections
+      properties:
+        attributeId:
+          type: string
+          format: uuid
+        value:
+          $ref: '#/components/schemas/AttributeValuePayload'
+        audit:
+          oneOf:
+          - $ref: '#/components/schemas/AttributeScalarAudit'
+          - type: 'null'
+        selections:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeSelectionAudit'
+    AttributeValueEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          oneOf:
+          - $ref: '#/components/schemas/StoredAttributeValue'
+          - type: 'null'
+    AttributeValueListEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoredAttributeValue'
     AttributeScope:
       type: string
       enum:
