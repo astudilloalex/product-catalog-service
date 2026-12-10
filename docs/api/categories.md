@@ -4,7 +4,7 @@ Use shared trusted-company headers. Categories are company-scoped master
 records; no physical deletion. POST /v1/companies/{companyId}/categories
 creates an active root or child (optional parentId), with trimmed
 case-sensitive code, name, optional description and nonnegative sortOrder
-(default 0). GET lists with optional parentId, rootsOnly, isActive and bounded
+(default 0). GET lists with optional code, parentId, rootsOnly, isActive and bounded
 pagination, ordered by sortOrder, code, ID. GET/PATCH /{categoryId} reads or
 changes descriptive fields and optional parent. Omitted values stay unchanged;
 explicit null clears description or parent (moves to root). POST /{categoryId}/activate

@@ -1,15 +1,15 @@
 package com.alexastudillo.productcatalog.application;
 
 import java.time.Instant;
-import java.util.Objects;
 
 public record AuditMetadata(Instant createdAt, String createdBy, Instant updatedAt, String updatedBy) {
     public AuditMetadata {
-        Objects.requireNonNull(createdAt);
-        Objects.requireNonNull(updatedAt);
-        validateActor(createdBy);
-        validateActor(updatedBy);
-        if (updatedAt.isBefore(createdAt)) throw CatalogException.invalid("INVALID_AUDIT_TIME");
+        try {
+            var audit=new com.alexastudillo.productcatalog.domain.Audit(createdAt,createdBy,updatedAt,updatedBy);
+            createdAt=audit.createdAt();createdBy=audit.createdBy();updatedAt=audit.updatedAt();updatedBy=audit.updatedBy();
+        } catch (com.alexastudillo.productcatalog.domain.DomainViolation error) {
+            throw CatalogException.invalid(error.code());
+        }
     }
     public static AuditMetadata create(Clock clock, RequestContext context) {
         var now = clock.now();
@@ -17,8 +17,5 @@ public record AuditMetadata(Instant createdAt, String createdBy, Instant updated
     }
     public AuditMetadata update(Clock clock, RequestContext context) {
         return new AuditMetadata(createdAt, createdBy, clock.now(), context.actor());
-    }
-    private static void validateActor(String actor) {
-        if (actor == null || actor.isBlank() || actor.length() > 255) throw CatalogException.invalid("INVALID_USER_ID");
     }
 }

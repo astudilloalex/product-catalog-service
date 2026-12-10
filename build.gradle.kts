@@ -24,6 +24,7 @@ dependencies {
     testImplementation("io.quarkus:quarkus-junit-mockito")
     testImplementation("io.quarkus:quarkus-test-vertx")
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.yaml:snakeyaml")
     testImplementation("org.mockito:mockito-core")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-rabbitmq")

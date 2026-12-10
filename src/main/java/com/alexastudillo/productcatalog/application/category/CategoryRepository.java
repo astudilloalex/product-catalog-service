@@ -7,7 +7,7 @@ import io.smallrye.mutiny.Uni;
 import java.util.*;
 
 public interface CategoryRepository {
-    record Filters(UUID parentId, boolean rootsOnly, Boolean active) {}
+    record Filters(UUID parentId, boolean rootsOnly, Boolean active,String code) {}
     Uni<Void> lockHierarchy(CompanyId company);
     Uni<CatalogCategory> insert(CatalogCategory category);
     Uni<CatalogCategory> update(CatalogCategory category);

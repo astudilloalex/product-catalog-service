@@ -80,6 +80,7 @@ public class PanacheCategoryRepository implements CategoryRepository, PanacheRep
     @Override public Uni<PageResult<CatalogCategory>> list(CompanyId company,Filters filters,PageRequest page) {
         var params=new HashMap<String,Object>(); params.put("company",company.value());
         var hql=new StringBuilder("companyId = :company");
+        if (filters.code()!=null) { hql.append(" and code = :code"); params.put("code",CodePolicy.normalize(filters.code(),64)); }
         if (filters.rootsOnly()) hql.append(" and parentId is null");
         if (filters.parentId()!=null) { hql.append(" and parentId = :parent"); params.put("parent",filters.parentId()); }
         if (filters.active()!=null) { hql.append(" and active = :active"); params.put("active",filters.active()); }
