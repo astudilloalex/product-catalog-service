@@ -66,7 +66,7 @@ exact implementation list:
 - item, variant, category, brand, attribute, attribute-option:
   created, updated, status-changed
 - item: categories-changed, brands-changed, attribute-configuration-changed,
-  attribute-values-changed
+  attribute-values-changed, media-reordered
 - variant: attribute-values-changed
 - barcode: created, updated, status-changed
 - media: created, updated, removed

@@ -18,12 +18,15 @@ import java.util.UUID;
 public class VariantResource {
     @Inject VariantUseCases useCases;
     @Inject RequestContext context;
+    @Inject com.alexastudillo.productcatalog.application.media.MediaUseCases media;
     @POST public Uni<RestResponse<Envelope<VariantResponse>>> create(@PathParam("itemId") String item,@Valid @NotNull CreateVariantRequest request) {
         return useCases.create(context.companyId(),item(item),request.toCommand()).map(value ->
                 RestResponse.status(RestResponse.Status.CREATED,Envelope.success(201,"VARIANT_CREATED",VariantResponse.from(value))));
     }
     @GET @Path("/{variantId}") public Uni<Envelope<VariantResponse>> get(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
-        return useCases.find(context.companyId(),item(item),variant(variant)).map(value -> Envelope.success(200,"OK",VariantResponse.from(value)));
+        return useCases.find(context.companyId(),item(item),variant(variant)).chain(value -> media.preview(value.variant().company(),
+                value.variant().itemId(),value.variant().id()).map(values -> Envelope.success(200,"OK",VariantResponse.from(value,
+                        values.stream().map(com.alexastudillo.productcatalog.api.media.MediaPreviewResponse::from).toList()))));
     }
     @PATCH @Path("/{variantId}") public Uni<Envelope<VariantResponse>> patch(@PathParam("itemId") String item,@PathParam("variantId") String variant,
                                                                             @NotNull PatchVariantRequest request) {

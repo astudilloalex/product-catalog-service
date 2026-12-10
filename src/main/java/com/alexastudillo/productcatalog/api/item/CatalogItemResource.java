@@ -20,6 +20,7 @@ import java.util.UUID;
 public class CatalogItemResource {
     @Inject CatalogItemUseCases useCases;
     @Inject RequestContext context;
+    @Inject com.alexastudillo.productcatalog.application.media.MediaUseCases media;
 
     @POST
     public Uni<RestResponse<Envelope<ItemResponse>>> create(@Valid @NotNull CreateItemRequest request) {
@@ -29,7 +30,9 @@ public class CatalogItemResource {
 
     @GET @Path("/{itemId}")
     public Uni<Envelope<ItemResponse>> find(@PathParam("itemId") String itemId) {
-        return useCases.find(context.companyId(), parseId(itemId)).map(item -> Envelope.success(200, "OK", ItemResponse.from(item)));
+        return useCases.find(context.companyId(),parseId(itemId)).chain(item -> media.preview(item.company(),item.id(),null)
+                .map(values -> Envelope.success(200,"OK",ItemResponse.from(item,values.stream()
+                        .map(com.alexastudillo.productcatalog.api.media.MediaPreviewResponse::from).toList()))));
     }
 
     @PATCH @Path("/{itemId}")

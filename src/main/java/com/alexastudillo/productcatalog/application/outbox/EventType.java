@@ -10,7 +10,7 @@ public enum EventType {
     ATTRIBUTE_OPTION_STATUS_CHANGED("attribute-option.status-changed"),
     ITEM_CATEGORIES_CHANGED("item.categories-changed"), ITEM_BRANDS_CHANGED("item.brands-changed"),
     ITEM_ATTRIBUTE_CONFIGURATION_CHANGED("item.attribute-configuration-changed"),
-    ITEM_ATTRIBUTE_VALUES_CHANGED("item.attribute-values-changed"),
+    ITEM_ATTRIBUTE_VALUES_CHANGED("item.attribute-values-changed"), ITEM_MEDIA_REORDERED("item.media-reordered"),
     VARIANT_ATTRIBUTE_VALUES_CHANGED("variant.attribute-values-changed"),
     BARCODE_CREATED("barcode.created"), BARCODE_UPDATED("barcode.updated"), BARCODE_STATUS_CHANGED("barcode.status-changed"),
     MEDIA_CREATED("media.created"), MEDIA_UPDATED("media.updated"), MEDIA_REMOVED("media.removed");
