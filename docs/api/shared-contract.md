@@ -40,7 +40,7 @@ The reactive adapter requests GET `/v1/units/{code}` and expects HTTP 200 with
 produce 400; invalid provider data 502; unavailable provider 503. Calls are
 made before opening a persistence transaction. Reads use persisted unit codes.
 No startup connectivity is required. Dev mode uses an explicit local fixture
-(EA, KG, G, L, ML, M); production has no fixture or silent fallback.
+(EA, KG, G, L, ML, M, KGM, LBR, LTR, HUR); production has no fixture or silent fallback.
 
 ## Mutation and pagination policy
 

@@ -10,7 +10,8 @@ import java.util.Map;
 @IfBuildProfile("dev")
 public class DevMeasurementFixture implements MeasurementReferencePort {
     private static final Map<String, String> UNITS = Map.of(
-            "EA", "COUNT", "KG", "MASS", "G", "MASS", "L", "VOLUME", "ML", "VOLUME", "M", "LENGTH");
+            "EA", "COUNT", "KG", "MASS", "G", "MASS", "L", "VOLUME", "ML", "VOLUME", "M", "LENGTH",
+            "KGM", "MASS", "LBR", "MASS", "LTR", "VOLUME", "HUR", "TIME");
     @Override public Uni<UnitReference> requireActiveUnit(String code) {
         var normalized = CodePolicy.normalize(code, 16);
         var dimension = UNITS.get(normalized);
