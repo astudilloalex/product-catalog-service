@@ -30,7 +30,9 @@ Provide these environment variables through your deployment's secret/configurati
 | DB_REACTIVE_URL | Reactive PostgreSQL URL, e.g. `postgresql://db:5432/catalog` |
 | DB_JDBC_URL | JDBC URL, e.g. `jdbc:postgresql://db:5432/catalog`, for Flyway |
 | DB_USERNAME | Database username |
-| DB_PASSWORD | Database password |
+| DB_PASSWORD | Runtime database password |
+| DB_MIGRATION_USERNAME | Flyway migration role |
+| DB_MIGRATION_PASSWORD | Flyway migration password |
 | RABBITMQ_HOST / RABBITMQ_PORT | Broker endpoint, when messaging is enabled |
 | RABBITMQ_USERNAME / RABBITMQ_PASSWORD | Broker credentials, when messaging is enabled |
 
@@ -56,7 +58,7 @@ The native build uses a Java 25 Mandrel builder container. Native compilation is
 
 ## Data model
 
-The [Product Catalog Service DBML](https://dbdiagram.io/d/Product-Catalog-Service-6acda792e308025ea5d73af4) is the source of truth for the database model. This bootstrap does not create business tables. Future Flyway migrations must follow that model.
+The [Product Catalog Service DBML](https://dbdiagram.io/d/Product-Catalog-Service-6acda792e308025ea5d73af4) is the source of truth for the database model. The approved baseline contains 16 application tables and the technical Flyway history table. See [DBML](docs/database/product-catalog.dbml) and [V1 SQL](src/main/resources/db/migration/V1__create_product_catalog_schema.sql). V1 supersedes the empty bootstrap placeholder before deployment; never modify an applied V1. Use the [role bootstrap artifact](docs/database/bootstrap-roles.sql) only when provisioning a dedicated database. Hibernate validates mappings but never creates or updates the schema. Runtime and migration URLs must target the same database. Database-generated IDs use UUIDv7; application audit timestamps and actor identifiers are mandatory.
 
 ## Architecture
 

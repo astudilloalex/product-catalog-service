@@ -21,6 +21,8 @@ public class IsolatedInfrastructure implements QuarkusTestResourceLifecycleManag
                     "quarkus.datasource.reactive.url", postgres.getJdbcUrl().replace("jdbc:", ""),
                     "quarkus.datasource.username", postgres.getUsername(),
                     "quarkus.datasource.password", postgres.getPassword(),
+                    "quarkus.flyway.username", postgres.getUsername(),
+                    "quarkus.flyway.password", postgres.getPassword(),
                     "rabbitmq-host", rabbit.getHost(),
                     "rabbitmq-port", String.valueOf(rabbit.getAmqpPort()),
                     "rabbitmq-username", rabbit.getAdminUsername(),

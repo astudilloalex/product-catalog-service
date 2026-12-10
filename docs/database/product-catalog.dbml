@@ -1,0 +1,379 @@
+Project product_catalog {
+  database_type: 'PostgreSQL'
+}
+
+Enum catalog_item_type {
+  PHYSICAL_PRODUCT
+  DIGITAL_PRODUCT
+  SERVICE
+}
+
+Enum catalog_status {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+Enum attribute_data_type {
+  TEXT
+  INTEGER
+  DECIMAL
+  BOOLEAN
+  DATE
+  SINGLE_SELECT
+  MULTI_SELECT
+}
+
+Enum attribute_scope {
+  ITEM
+  VARIANT
+}
+
+Enum barcode_type {
+  GTIN
+  INTERNAL
+}
+
+Enum outbox_status {
+  PENDING
+  PUBLISHED
+  FAILED
+}
+
+Table catalog_items {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  code varchar(64) [not null]
+  name varchar(200) [not null]
+  description text
+  item_type catalog_item_type [not null]
+  status catalog_status [not null, default: 'DRAFT']
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,status,item_type,name)
+    (company_id,id) [unique]
+    (company_id,code) [unique]
+  }
+}
+
+Table catalog_categories {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  parent_id uuid
+  code varchar(64) [not null]
+  name varchar(150) [not null]
+  description text
+  is_active boolean [not null, default: true]
+  sort_order integer [not null, default: 0]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,parent_id)
+    (company_id,id) [unique]
+    (company_id,code) [unique]
+  }
+}
+
+Table catalog_item_categories {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  category_id uuid [not null]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  indexes {
+    (company_id,category_id)
+    (company_id,catalog_item_id,category_id) [pk]
+  }
+}
+
+Table catalog_brands {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  code varchar(64) [not null]
+  name varchar(150) [not null]
+  description text
+  logo_reference text
+  website_url varchar(500)
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id, `lower(btrim(name))`) [unique]
+    (company_id,id) [unique]
+    (company_id,code) [unique]
+  }
+}
+
+Table catalog_item_brands {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  brand_id uuid [not null]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  indexes {
+    (company_id,brand_id)
+    (company_id,catalog_item_id,brand_id) [pk]
+  }
+}
+
+Table catalog_item_variants {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  sku varchar(100) [not null]
+  name varchar(200)
+  unit_of_measure_code varchar(16) [not null]
+  content_quantity decimal(24,8)
+  content_unit_of_measure_code varchar(16)
+  combination_key varchar(64) [not null]
+  status catalog_status [not null, default: 'DRAFT']
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,status,unit_of_measure_code)
+    (company_id,id) [unique]
+    (company_id,sku) [unique]
+    (company_id,catalog_item_id,id) [unique]
+    (company_id,catalog_item_id,combination_key) [unique]
+  }
+}
+
+Table catalog_variant_barcodes {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  variant_id uuid [not null]
+  barcode varchar(100) [not null]
+  barcode_type barcode_type [not null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,variant_id)
+    (company_id,id) [unique]
+    (company_id,barcode) [unique]
+  }
+}
+
+Table attribute_definitions {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  code varchar(64) [not null]
+  name varchar(150) [not null]
+  description text
+  data_type attribute_data_type [not null]
+  unit_of_measure_code varchar(16)
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,id) [unique]
+    (company_id,code) [unique]
+  }
+}
+
+Table attribute_options {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  attribute_id uuid [not null]
+  code varchar(64) [not null]
+  label varchar(150) [not null]
+  description text
+  sort_order integer [not null, default: 0]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id, attribute_id, `lower(btrim(label))`) [unique]
+    (company_id,id) [unique]
+    (company_id,attribute_id,id) [unique]
+    (company_id,attribute_id,code) [unique]
+  }
+}
+
+Table catalog_item_attributes {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  attribute_id uuid [not null]
+  scope attribute_scope [not null]
+  is_required boolean [not null, default: false]
+  is_variant_axis boolean [not null, default: false]
+  sort_order integer [not null, default: 0]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,attribute_id,scope)
+    (company_id,catalog_item_id,attribute_id) [pk]
+  }
+}
+
+Table catalog_item_attribute_values {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  attribute_id uuid [not null]
+  text_value text
+  integer_value bigint
+  decimal_value decimal(24,8)
+  boolean_value boolean
+  date_value date
+  option_id uuid
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,attribute_id,option_id)
+    (company_id,catalog_item_id,attribute_id) [pk]
+  }
+}
+
+Table catalog_item_attribute_selected_options {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  attribute_id uuid [not null]
+  option_id uuid [not null]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  indexes {
+    (company_id,attribute_id,option_id)
+    (company_id,catalog_item_id,attribute_id,option_id) [pk]
+  }
+}
+
+Table catalog_variant_attribute_values {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  variant_id uuid [not null]
+  attribute_id uuid [not null]
+  text_value text
+  integer_value bigint
+  decimal_value decimal(24,8)
+  boolean_value boolean
+  date_value date
+  option_id uuid
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,attribute_id,option_id)
+    (company_id,variant_id,attribute_id) [pk]
+  }
+}
+
+Table catalog_variant_attribute_selected_options {
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  variant_id uuid [not null]
+  attribute_id uuid [not null]
+  option_id uuid [not null]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  indexes {
+    (company_id,attribute_id,option_id)
+    (company_id,variant_id,attribute_id,option_id) [pk]
+  }
+}
+
+Table catalog_item_media {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  catalog_item_id uuid [not null]
+  variant_id uuid
+  media_reference text [not null]
+  alt_text varchar(255)
+  sort_order integer [not null, default: 0]
+  created_at timestamptz [not null]
+  created_by varchar(255) [not null]
+  updated_at timestamptz [not null]
+  updated_by varchar(255) [not null]
+  indexes {
+    (company_id,catalog_item_id,variant_id,sort_order)
+    (company_id,id) [unique]
+  }
+}
+
+Table outbox_events {
+  id uuid [pk, not null, default:  `uuidv7()`]
+  company_id uuid [not null]
+  aggregate_id uuid [not null]
+  aggregate_type varchar(100) [not null]
+  event_type varchar(150) [not null]
+  event_version integer [not null, default: 1]
+  payload jsonb [not null]
+  headers jsonb [not null, default:  `'{}'::jsonb`]
+  status outbox_status [not null, default: 'PENDING']
+  retry_count integer [not null, default: 0]
+  next_attempt_at timestamptz
+  last_error text
+  occurred_at timestamptz [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  published_at timestamptz
+  indexes {
+    (next_attempt_at,id) // Partial: status = 'PENDING'
+    (company_id,aggregate_id,occurred_at)
+    (company_id,id) [unique]
+  }
+}
+
+Ref: catalog_categories.(company_id,parent_id) > catalog_categories.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_categories.(company_id,catalog_item_id) > catalog_items.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_categories.(company_id,category_id) > catalog_categories.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_brands.(company_id,catalog_item_id) > catalog_items.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_brands.(company_id,brand_id) > catalog_brands.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_variants.(company_id,catalog_item_id) > catalog_items.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_barcodes.(company_id,variant_id) > catalog_item_variants.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: attribute_options.(company_id,attribute_id) > attribute_definitions.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attributes.(company_id,catalog_item_id) > catalog_items.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attributes.(company_id,attribute_id) > attribute_definitions.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attribute_values.(company_id,catalog_item_id,attribute_id) > catalog_item_attributes.(company_id,catalog_item_id,attribute_id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attribute_values.(company_id,attribute_id,option_id) > attribute_options.(company_id,attribute_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attribute_selected_options.(company_id,catalog_item_id,attribute_id) > catalog_item_attributes.(company_id,catalog_item_id,attribute_id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_attribute_selected_options.(company_id,attribute_id,option_id) > attribute_options.(company_id,attribute_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_values.(company_id,catalog_item_id,attribute_id) > catalog_item_attributes.(company_id,catalog_item_id,attribute_id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_values.(company_id,attribute_id,option_id) > attribute_options.(company_id,attribute_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_values.(company_id,catalog_item_id,variant_id) > catalog_item_variants.(company_id,catalog_item_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_selected_options.(company_id,catalog_item_id,attribute_id) > catalog_item_attributes.(company_id,catalog_item_id,attribute_id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_selected_options.(company_id,attribute_id,option_id) > attribute_options.(company_id,attribute_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_variant_attribute_selected_options.(company_id,catalog_item_id,variant_id) > catalog_item_variants.(company_id,catalog_item_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_media.(company_id,catalog_item_id) > catalog_items.(company_id,id) [delete: restrict, update: restrict]
+
+Ref: catalog_item_media.(company_id,catalog_item_id,variant_id) > catalog_item_variants.(company_id,catalog_item_id,id) [delete: restrict, update: restrict]
