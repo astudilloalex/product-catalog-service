@@ -58,12 +58,14 @@ public class CatalogItemResource {
         @QueryParam("name") public String name;
         @QueryParam("itemType") public String itemType;
         @QueryParam("status") public String status;
+        @QueryParam("brandId") public String brandId;
         @QueryParam("page") @DefaultValue("0") public String page;
         @QueryParam("limit") @DefaultValue("20") public String limit;
         ItemFilters filters() {
             try {
                 return new ItemFilters(code, name, itemType == null ? null : ItemType.valueOf(itemType),
-                        status == null ? null : CatalogStatus.valueOf(status));
+                        status == null ? null : CatalogStatus.valueOf(status),
+                        com.alexastudillo.productcatalog.api.ApiInputs.optionalUuid(brandId,"INVALID_BRAND_ID"));
             } catch (IllegalArgumentException error) {
                 throw CatalogException.invalid("INVALID_ITEM_FILTER");
             }
