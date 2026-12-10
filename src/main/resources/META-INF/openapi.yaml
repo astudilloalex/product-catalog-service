@@ -1758,15 +1758,31 @@ paths:
     - $ref: '#/components/parameters/Actor'
     - $ref: '#/components/parameters/ProcessId'
     get:
-      operationId: lookupVariantBySku
+      operationId: lookupVariantBySkuOrBarcode
+      description: Exactly one of sku or barcode is required. Barcode type disambiguates candidates.
       parameters:
       - name: sku
         in: query
-        required: true
+        required: false
         schema:
           type: string
           minLength: 1
           maxLength: 100
+      - name: barcode
+        in: query
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: barcodeType
+        in: query
+        schema:
+          $ref: '#/components/schemas/BarcodeType'
+      - name: includeInactive
+        in: query
+        schema:
+          type: boolean
+          default: false
       responses:
         '200':
           description: Success
@@ -2173,6 +2189,267 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: createBarcode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBarcode'
+      responses:
+        '201':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodeEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      operationId: listBarcodes
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: barcodeType
+        in: query
+        schema:
+          $ref: '#/components/schemas/BarcodeType'
+      - name: isActive
+        in: query
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodePageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: barcodeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getBarcode
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodeEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateBarcodeStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchBarcode'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodeEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}/activate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: barcodeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: activateBarcode
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodeEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes/{barcodeId}/deactivate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: barcodeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: deactivateBarcode
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BarcodeEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -2234,6 +2511,122 @@ components:
         type: string
         format: uuid
   schemas:
+    BarcodeType:
+      type: string
+      enum:
+      - GTIN
+      - INTERNAL
+    CreateBarcode:
+      type: object
+      additionalProperties: false
+      required:
+      - barcode
+      - barcodeType
+      properties:
+        barcode:
+          type: string
+          minLength: 1
+          maxLength: 100
+        barcodeType:
+          $ref: '#/components/schemas/BarcodeType'
+    PatchBarcode:
+      type: object
+      additionalProperties: false
+      properties:
+        isActive:
+          type: boolean
+    CatalogBarcode:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - companyId
+      - itemId
+      - variantId
+      - barcode
+      - barcodeType
+      - isActive
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        variantId:
+          type: string
+          format: uuid
+        barcode:
+          type: string
+          minLength: 1
+          maxLength: 100
+        barcodeType:
+          $ref: '#/components/schemas/BarcodeType'
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+    BarcodeEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          $ref: '#/components/schemas/CatalogBarcode'
+    BarcodePageEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - items
+          - page
+          - limit
+          - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CatalogBarcode'
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+              format: int64
     VariantAttributeValueEntry:
       type: object
       additionalProperties: false

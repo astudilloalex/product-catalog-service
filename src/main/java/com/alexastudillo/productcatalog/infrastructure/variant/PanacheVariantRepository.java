@@ -29,6 +29,9 @@ public class PanacheVariantRepository implements VariantRepository,PanacheReposi
     public Uni<Optional<CatalogVariant>> lock(CompanyId company,UUID itemId,UUID variantId) {
         return find(SCOPED,company.value(),itemId,variantId).withLock(LockModeType.PESSIMISTIC_WRITE).firstResult().map(this::optional);
     }
+    public Uni<Optional<CatalogVariant>> findCompanyVariant(CompanyId company,UUID variantId) {
+        return find("companyId = ?1 and id = ?2",company.value(),variantId).firstResult().map(this::optional);
+    }
     public Uni<Optional<CatalogVariant>> findBySku(CompanyId company,String sku) {
         return find("companyId = ?1 and sku = ?2",company.value(),sku).firstResult().map(this::optional);
     }

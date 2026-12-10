@@ -12,6 +12,7 @@ public interface VariantRepository {
     Uni<CatalogVariant> update(CatalogVariant variant);
     Uni<Optional<CatalogVariant>> find(CompanyId company,UUID itemId,UUID variantId);
     Uni<Optional<CatalogVariant>> lock(CompanyId company,UUID itemId,UUID variantId);
+    Uni<Optional<CatalogVariant>> findCompanyVariant(CompanyId company,UUID variantId);
     Uni<Optional<CatalogVariant>> findBySku(CompanyId company,String sku);
     Uni<List<CatalogVariant>> activeVariants(CompanyId company,UUID itemId,boolean lock);
     Uni<Long> activeCount(CompanyId company,UUID itemId);
