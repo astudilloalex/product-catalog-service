@@ -25,9 +25,10 @@ public class PanacheOptionRepository implements OptionRepository,PanacheReposito
     public Uni<Optional<AttributeOption>> find(CompanyId company,UUID attributeId,UUID optionId) {
         return find(SCOPED,company.value(),attributeId,optionId).firstResult().map(entity -> Optional.ofNullable(entity).map(AttributeOptionEntity::toDomain));
     }
-    public Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,PageRequest page) {
+    public Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,String code,PageRequest page) {
         var params=new HashMap<String,Object>();params.put("company",company.value());params.put("attribute",attributeId);
         var query="companyId = :company and attributeId = :attribute";
+        if (code!=null) { query+=" and code = :code";params.put("code",CodePolicy.normalize(code,64)); }
         if (active!=null) { query+=" and active = :active";params.put("active",active); }
         var selected=find(query,Sort.by("sortOrder").and("code").and("id"),params).page(Page.of(page.page(),page.limit()));
         return selected.count().chain(total -> selected.list().map(rows ->

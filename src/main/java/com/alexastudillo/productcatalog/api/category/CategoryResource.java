@@ -49,6 +49,7 @@ public class CategoryResource {
 
     public static class Parameters {
         @QueryParam("parentId") public String parentId;
+        @QueryParam("code") public String code;
         @QueryParam("rootsOnly") @DefaultValue("false") public String rootsOnly;
         @QueryParam("isActive") public String active;
         @QueryParam("page") @DefaultValue("0") public String page;
@@ -57,7 +58,7 @@ public class CategoryResource {
             var roots=ApiInputs.optionalBoolean(rootsOnly,"INVALID_ROOT_FILTER");
             if (Boolean.TRUE.equals(roots) && parentId!=null) throw CatalogException.invalid("INVALID_PARENT_FILTER");
             return new CategoryRepository.Filters(ApiInputs.optionalUuid(parentId,"INVALID_PARENT_ID"),Boolean.TRUE.equals(roots),
-                    ApiInputs.optionalBoolean(active,"INVALID_ACTIVE_FILTER"));
+                    ApiInputs.optionalBoolean(active,"INVALID_ACTIVE_FILTER"),code);
         }
     }
 }

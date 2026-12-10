@@ -10,5 +10,5 @@ public interface OptionRepository {
     Uni<AttributeOption> insert(AttributeOption option);
     Uni<AttributeOption> update(AttributeOption option);
     Uni<Optional<AttributeOption>> find(CompanyId company,UUID attributeId,UUID optionId);
-    Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,PageRequest page);
+    Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,String code,PageRequest page);
 }

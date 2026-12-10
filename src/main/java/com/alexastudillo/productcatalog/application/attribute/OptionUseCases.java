@@ -29,9 +29,9 @@ public class OptionUseCases {
     public Uni<AttributeOption> find(CompanyId company,UUID attributeId,UUID optionId) {
         access.requireCompany(company);return transactions.read(() -> require(company,attributeId,optionId));
     }
-    public Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,PageRequest page) {
+    public Uni<PageResult<AttributeOption>> list(CompanyId company,UUID attributeId,Boolean active,String code,PageRequest page) {
         access.requireCompany(company);
-        return transactions.read(() -> definition(company,attributeId).chain(() -> repository.list(company,attributeId,active,page)));
+        return transactions.read(() -> definition(company,attributeId).chain(() -> repository.list(company,attributeId,active,code,page)));
     }
     public Uni<AttributeOption> update(CompanyId company,UUID attributeId,UUID optionId,OptionPatch patch) {
         access.requireCompany(company);

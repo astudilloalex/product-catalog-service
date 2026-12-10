@@ -33,6 +33,14 @@ class HeaderRequestContextTest {
     }
 
     @Test
+    void rejectsBlankAndOversizedActors() {
+        for (var actor : List.of(" ", "x".repeat(256))) {
+            assertThrows(CatalogException.class, () -> TrustedRequestHeaders.parse(List.of(),List.of(FIRST),List.of(actor),List.of(PROCESS)));
+        }
+        assertEquals("system:importer",TrustedRequestHeaders.parse(List.of(),List.of(FIRST),List.of("system:importer"),List.of(PROCESS)).actor());
+    }
+
+    @Test
     void requiresAllExplicitCompaniesInScope() {
         var context = new HeaderRequestContext();
         var first = new CompanyId(UUID.fromString(FIRST));

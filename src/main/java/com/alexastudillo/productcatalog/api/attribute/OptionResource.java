@@ -35,7 +35,7 @@ public class OptionResource {
         return active(attribute,option,false);
     }
     @GET public Uni<Envelope<PageResult<OptionResponse>>> list(@PathParam("attributeId") String attribute,@BeanParam Parameters params) {
-        return useCases.list(context.companyId(),attributeId(attribute),ApiInputs.optionalBoolean(params.active,"INVALID_ACTIVE_FILTER"),
+        return useCases.list(context.companyId(),attributeId(attribute),ApiInputs.optionalBoolean(params.active,"INVALID_ACTIVE_FILTER"),params.code,
                 ApiInputs.page(params.page,params.limit)).map(page -> Envelope.success(200,"OK",
                 new PageResult<>(page.items().stream().map(OptionResponse::from).toList(),page.page(),page.limit(),page.total())));
     }
@@ -47,6 +47,7 @@ public class OptionResource {
     private UUID optionId(String id) { return ApiInputs.uuid(id,"INVALID_OPTION_ID"); }
     public static class Parameters {
         @QueryParam("isActive") public String active;
+        @QueryParam("code") public String code;
         @QueryParam("page") @DefaultValue("0") public String page;
         @QueryParam("limit") @DefaultValue("20") public String limit;
     }

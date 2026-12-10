@@ -38,6 +38,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     get:
@@ -75,6 +77,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}:
@@ -101,6 +105,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -127,6 +133,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/categories:
@@ -162,11 +170,18 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     get:
       operationId: listCategories
       parameters:
+      - name: code
+        in: query
+        schema:
+          type: string
+          maxLength: 64
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: parentId
@@ -200,6 +215,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/categories/{categoryId}:
@@ -235,6 +252,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -263,6 +282,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/categories/{categoryId}/activate:
@@ -298,6 +319,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/categories/{categoryId}/deactivate:
@@ -333,6 +356,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/categories/{categoryId}/tree:
@@ -368,6 +393,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/categories:
@@ -403,6 +430,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     put:
@@ -431,6 +460,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/categories/{categoryId}:
@@ -472,6 +503,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -494,6 +527,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/brands:
@@ -529,6 +564,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     get:
@@ -566,6 +603,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/brands/{brandId}:
@@ -601,6 +640,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -629,6 +670,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/brands/{brandId}/activate:
@@ -664,6 +707,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/brands/{brandId}/deactivate:
@@ -699,6 +744,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/brands:
@@ -734,6 +781,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     put:
@@ -762,6 +811,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/brands/{brandId}:
@@ -803,6 +854,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -825,6 +878,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions:
@@ -905,6 +960,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}:
@@ -940,6 +997,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -1007,6 +1066,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}/deactivate:
@@ -1042,6 +1103,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}/options:
@@ -1083,11 +1146,18 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     get:
       operationId: listOptions
       parameters:
+      - name: code
+        in: query
+        schema:
+          type: string
+          maxLength: 64
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Limit'
       - name: isActive
@@ -1112,6 +1182,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}:
@@ -1153,6 +1225,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -1181,6 +1255,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}/activate:
@@ -1222,6 +1298,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/attribute-definitions/{attributeId}/options/{optionId}/deactivate:
@@ -1263,6 +1341,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations:
@@ -1298,6 +1378,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations/{attributeId}:
@@ -1345,6 +1427,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -1373,6 +1457,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -1395,6 +1481,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values:
@@ -1430,6 +1518,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/attributes/values/{attributeId}:
@@ -1477,6 +1567,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -1499,6 +1591,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants:
@@ -1577,6 +1671,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}:
@@ -1618,6 +1714,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     patch:
@@ -1687,6 +1785,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values:
@@ -1728,6 +1828,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     put:
@@ -1756,6 +1858,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/attributes/values/{attributeId}:
@@ -1809,6 +1913,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -1831,6 +1937,8 @@ paths:
           $ref: '#/components/responses/Conflict'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/activate:
@@ -1944,6 +2052,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/deactivate:
@@ -1983,6 +2093,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/archive:
@@ -2016,6 +2128,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/archive:
@@ -2055,6 +2169,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
 components:

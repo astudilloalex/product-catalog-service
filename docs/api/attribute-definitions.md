@@ -33,4 +33,4 @@ All effective definition and option creates, updates and status changes
 emit versioned attribute/attribute-option events with before/after snapshots
 through the atomic outbox hook. No-op PATCH/status command preserves audit
 and emits nothing. List definitions filters code, name, dataType and isActive;
-options filter isActive. All lists use bounded stable pagination.
+options filter code and isActive. All lists use bounded stable pagination.
