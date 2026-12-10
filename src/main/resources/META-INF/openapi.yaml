@@ -1265,6 +1265,138 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: listItemAttributeConfigurations
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationListEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/attributes/configurations/{attributeId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: attributeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: putItemAttributeConfiguration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutConfiguration'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: patchItemAttributeConfiguration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchConfiguration'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: removeItemAttributeConfiguration
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationRemovalEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -1326,6 +1458,136 @@ components:
         type: string
         format: uuid
   schemas:
+    AttributeScope:
+      type: string
+      enum:
+      - ITEM
+      - VARIANT
+    PutConfiguration:
+      type: object
+      additionalProperties: false
+      required:
+      - scope
+      properties:
+        scope:
+          $ref: '#/components/schemas/AttributeScope'
+        isRequired:
+          type: boolean
+          default: false
+        isVariantAxis:
+          type: boolean
+          default: false
+        sortOrder:
+          type: integer
+          minimum: 0
+          default: 0
+    PatchConfiguration:
+      type: object
+      additionalProperties: false
+      properties:
+        scope:
+          $ref: '#/components/schemas/AttributeScope'
+        isRequired:
+          type: boolean
+          default: false
+        isVariantAxis:
+          type: boolean
+          default: false
+        sortOrder:
+          type: integer
+          minimum: 0
+          default: 0
+    ItemAttributeConfiguration:
+      type: object
+      additionalProperties: false
+      required:
+      - companyId
+      - itemId
+      - attributeId
+      - scope
+      - isRequired
+      - isVariantAxis
+      - sortOrder
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      properties:
+        companyId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        attributeId:
+          type: string
+          format: uuid
+        scope:
+          $ref: '#/components/schemas/AttributeScope'
+        isRequired:
+          type: boolean
+          default: false
+        isVariantAxis:
+          type: boolean
+          default: false
+        sortOrder:
+          type: integer
+          minimum: 0
+          default: 0
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+    ConfigurationEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          $ref: '#/components/schemas/ItemAttributeConfiguration'
+    ConfigurationListEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemAttributeConfiguration'
+    ConfigurationRemovalEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: 'null'
     AttributeDataType:
       type: string
       enum:
