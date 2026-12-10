@@ -29,7 +29,11 @@ class OpenApiContractTest {
                 var path=root+(method.isAnnotatedWith(Path.class)?method.getAnnotationOfType(Path.class).value():"");
                 assertTrue(paths.containsKey(path),"Missing path: "+path);
                 assertTrue(((Map<?,?>)paths.get(path)).containsKey(verb),"Missing operation: "+verb+" "+path);
-                implemented.add(verb+" "+path);
+                assertTrue(implemented.add(verb+" "+path),"Duplicate operation: "+verb+" "+path);
+                boolean multiCompany = verb.equals("post")
+                        && Set.of("/api/v1/catalog-items/search","/api/v1/catalog-items/group").contains(path);
+                assertEquals(multiCompany,method.isAnnotatedWith(MultiCompanyQuery.class),
+                        "Incorrect company selection policy: "+verb+" "+path);
             }
         }
         paths.forEach((path,value)->((Map<?,?>)value).keySet().stream().filter(key->Set.of("get","post","put","patch","delete").contains(key))

@@ -1,9 +1,15 @@
 # Variant barcodes
 
-POST/GET/list/PATCH and POST activate/deactivate under
-/v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes
-manage company-scoped barcode identities without scanning or inventory
-operations. A barcode is active when registered and has its own UUIDv7
+Company-scoped barcode identities use the following endpoints:
+
+- POST `/api/v1/variant-barcodes/create` (required itemId and variantId in JSON)
+- GET `/api/v1/variant-barcodes/list?itemId={itemId}&variantId={variantId}`
+- GET `/api/v1/variant-barcodes/get/{itemId}/{variantId}/{barcodeId}`
+- PATCH `/api/v1/variant-barcodes/update/{itemId}/{variantId}/{barcodeId}`
+- POST `/api/v1/variant-barcodes/activate/{itemId}/{variantId}/{barcodeId}`
+- POST `/api/v1/variant-barcodes/deactivate/{itemId}/{variantId}/{barcodeId}`
+
+No scanning or inventory operations are performed. A barcode is active when registered and has its own UUIDv7
 and application audit. GTIN and INTERNAL are the supported types.
 
 GTIN inputs are trimmed ASCII numeric strings of length 8, 12, 13 or 14,
@@ -22,7 +28,7 @@ Archived parent/variant mutations are rejected, and every nested read or
 write verifies item/variant/company membership. List supports isActive
 and barcodeType filters, ordered by barcode then ID.
 
-GET /v1/companies/{companyId}/variants accepts exactly one of sku or
+GET `/api/v1/variants/lookup` accepts exactly one of sku or
 barcode. For barcode, optional barcodeType=GTIN or INTERNAL restricts
 normalization and type. Without it, consider the exact INTERNAL candidate
 and, if checksum/length are valid, the padded GTIN candidate. If more than

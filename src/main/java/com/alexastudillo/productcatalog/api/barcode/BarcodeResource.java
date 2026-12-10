@@ -14,31 +14,30 @@ import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestResponse;
 import java.util.UUID;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/barcodes")
+@Path("/api/v1/variant-barcodes")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class BarcodeResource {
     @Inject BarcodeUseCases useCases;
     @Inject RequestContext context;
-    @POST public Uni<RestResponse<Envelope<BarcodeResponse>>> create(@PathParam("itemId") String item,@PathParam("variantId") String variant,
-                                                                    @Valid @NotNull CreateBarcodeRequest request) {
-        var key=key(item,variant);
+    @POST @Path("/create") public Uni<RestResponse<Envelope<BarcodeResponse>>> create(@Valid @NotNull CreateBarcodeRequest request) {
+        var key=key(request.itemId(),request.variantId());
         return useCases.create(key,request.toDomain()).map(value -> RestResponse.status(RestResponse.Status.CREATED,
                 Envelope.success(201,"BARCODE_CREATED",BarcodeResponse.from(key.itemId(),value))));
     }
-    @GET @Path("/{barcodeId}") public Uni<Envelope<BarcodeResponse>> get(@PathParam("itemId") String item,@PathParam("variantId") String variant,
+    @GET @Path("/get/{itemId}/{variantId}/{barcodeId}") public Uni<Envelope<BarcodeResponse>> get(@PathParam("itemId") String item,@PathParam("variantId") String variant,
                                                                        @PathParam("barcodeId") String barcode) {
         var key=key(item,variant);
         return useCases.find(key,id(barcode)).map(value -> Envelope.success(200,"OK",BarcodeResponse.from(key.itemId(),value)));
     }
-    @PATCH @Path("/{barcodeId}") public Uni<Envelope<BarcodeResponse>> patch(@PathParam("itemId") String item,@PathParam("variantId") String variant,
+    @PATCH @Path("/update/{itemId}/{variantId}/{barcodeId}") public Uni<Envelope<BarcodeResponse>> patch(@PathParam("itemId") String item,@PathParam("variantId") String variant,
                                                    @PathParam("barcodeId") String barcode,@NotNull PatchBarcodeRequest request) {
         return active(key(item,variant),barcode,request.desired());
     }
-    @POST @Path("/{barcodeId}/activate") public Uni<Envelope<BarcodeResponse>> activate(@PathParam("itemId") String item,
+    @POST @Path("/activate/{itemId}/{variantId}/{barcodeId}") public Uni<Envelope<BarcodeResponse>> activate(@PathParam("itemId") String item,
                 @PathParam("variantId") String variant,@PathParam("barcodeId") String barcode) { return active(key(item,variant),barcode,true); }
-    @POST @Path("/{barcodeId}/deactivate") public Uni<Envelope<BarcodeResponse>> deactivate(@PathParam("itemId") String item,
+    @POST @Path("/deactivate/{itemId}/{variantId}/{barcodeId}") public Uni<Envelope<BarcodeResponse>> deactivate(@PathParam("itemId") String item,
                 @PathParam("variantId") String variant,@PathParam("barcodeId") String barcode) { return active(key(item,variant),barcode,false); }
-    @GET public Uni<Envelope<PageResult<BarcodeResponse>>> list(@PathParam("itemId") String item,@PathParam("variantId") String variant,@BeanParam Parameters params) {
+    @GET @Path("/list") public Uni<Envelope<PageResult<BarcodeResponse>>> list(@QueryParam("itemId") String item,@QueryParam("variantId") String variant,@BeanParam Parameters params) {
         var key=key(item,variant);
         return useCases.list(key,params.filters(),ApiInputs.page(params.page,params.limit)).map(page -> Envelope.success(200,"OK",
                 new PageResult<>(page.items().stream().map(value -> BarcodeResponse.from(key.itemId(),value)).toList(),page.page(),page.limit(),page.total())));

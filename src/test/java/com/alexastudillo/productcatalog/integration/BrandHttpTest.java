@@ -35,16 +35,16 @@ class BrandHttpTest {
 
     @Test void normalizedNamesAreUniqueOnlyWithinCompanyAndUrlsAreValidated() {
         var bosch=brand(A,"BOSCH"," Bosch ");
-        request(A).body(Map.of("code","B2","name","BOSCH")).post(brands(A)).then().statusCode(409);
-        request(A).body(Map.of("code"," BOSCH ","name","Different")).post(brands(A)).then().statusCode(409);
+        request(A).body(Map.of("code","B2","name","BOSCH")).post("/api/v1/brands/create").then().statusCode(409);
+        request(A).body(Map.of("code"," BOSCH ","name","Different")).post("/api/v1/brands/create").then().statusCode(409);
         var other=brand(B,"BOSCH","BOSCH");
-        request(A).get(brands(A)+"/"+other).then().statusCode(404);
-        request(A).queryParam("name","bosch").get(brands(A)).then().statusCode(200)
+        request(A).get("/api/v1/brands/get/"+other).then().statusCode(404);
+        request(A).queryParam("name","bosch").get("/api/v1/brands/list").then().statusCode(200)
                 .body("data.total",equalTo(1)).body("data.items[0].id",equalTo(bosch));
         request(A).body(Map.of("websiteUrl","https://example.org/brand","logoReference","opaque:logo"))
-                .patch(brands(A)+"/"+bosch).then().statusCode(200).body("data.logoReference",equalTo("opaque:logo"));
-        request(A).body(Map.of("websiteUrl","not a URL")).patch(brands(A)+"/"+bosch).then().statusCode(400);
-        request(A).body("{\"websiteUrl\":null,\"logoReference\":null}").patch(brands(A)+"/"+bosch).then().statusCode(200)
+                .patch("/api/v1/brands/update/"+bosch).then().statusCode(200).body("data.logoReference",equalTo("opaque:logo"));
+        request(A).body(Map.of("websiteUrl","not a URL")).patch("/api/v1/brands/update/"+bosch).then().statusCode(400);
+        request(A).body("{\"websiteUrl\":null,\"logoReference\":null}").patch("/api/v1/brands/update/"+bosch).then().statusCode(200)
                 .body("data.websiteUrl",nullValue()).body("data.logoReference",nullValue());
     }
 
@@ -52,29 +52,29 @@ class BrandHttpTest {
         var one=brand(A,"LINK1","First");var two=brand(A,"LINK2","Second");
         var inactive=brand(A,"LINK3","Inactive");var foreign=brand(B,"LINK4","Foreign");
         var item=item(A,"BRAND_ITEM1");var second=item(A,"BRAND_ITEM2");item(A,"UNBRANDED");
-        var route=items(A)+"/"+item+"/brands";
-        request(A).get(route).then().statusCode(200).body("data",hasSize(0));
-        request(A).put(route+"/"+one).then().statusCode(200).body("data[0].createdBy",equalTo("brand-operator"));
-        request(A).put(route+"/"+one).then().statusCode(200);
+
+        request(A).get("/api/v1/item-brands/list?itemId="+item).then().statusCode(200).body("data",hasSize(0));
+        request(A).put("/api/v1/item-brands/add/"+item+"/"+one).then().statusCode(200).body("data[0].createdBy",equalTo("brand-operator"));
+        request(A).put("/api/v1/item-brands/add/"+item+"/"+one).then().statusCode(200);
         assertEquals(1,eventCount(item));
-        request(A).body(Map.of("brandIds",List.of(one,two))).put(route).then().statusCode(200).body("data",hasSize(2));
-        request(A).put(items(A)+"/"+second+"/brands/"+one).then().statusCode(200);
-        request(A).queryParam("brandId",one).get(items(A)).then().statusCode(200)
+        request(A).body(Map.of("brandIds",List.of(one,two))).put("/api/v1/item-brands/replace/"+item).then().statusCode(200).body("data",hasSize(2));
+        request(A).put("/api/v1/item-brands/add/"+second+"/"+one).then().statusCode(200);
+        request(A).queryParam("brandId",one).get("/api/v1/catalog-items/list").then().statusCode(200)
                 .body("data.items.id",containsInAnyOrder(item,second)).body("data.total",equalTo(2));
-        request(A).post(brands(A)+"/"+one+"/deactivate").then().statusCode(200);
-        request(A).post(brands(A)+"/"+inactive+"/deactivate").then().statusCode(200);
-        request(A).put(route+"/"+inactive).then().statusCode(409);
-        request(A).put(route+"/"+foreign).then().statusCode(404);
-        request(A).body(Map.of("brandIds",List.of(two,foreign))).put(route).then().statusCode(404);
-        request(A).get(route).then().statusCode(200).body("data.brandId",containsInAnyOrder(one,two));
-        request(A).delete(route+"/"+one).then().statusCode(200).body("data.brandId",contains(two));
-        request(A).delete(route+"/"+one).then().statusCode(200);
-        request(A).body(Map.of("brandIds",List.of())).put(route).then().statusCode(200).body("data",hasSize(0));
+        request(A).post("/api/v1/brands/deactivate/"+one).then().statusCode(200);
+        request(A).post("/api/v1/brands/deactivate/"+inactive).then().statusCode(200);
+        request(A).put("/api/v1/item-brands/add/"+item+"/"+inactive).then().statusCode(409);
+        request(A).put("/api/v1/item-brands/add/"+item+"/"+foreign).then().statusCode(404);
+        request(A).body(Map.of("brandIds",List.of(two,foreign))).put("/api/v1/item-brands/replace/"+item).then().statusCode(404);
+        request(A).get("/api/v1/item-brands/list?itemId="+item).then().statusCode(200).body("data.brandId",containsInAnyOrder(one,two));
+        request(A).delete("/api/v1/item-brands/remove/"+item+"/"+one).then().statusCode(200).body("data.brandId",contains(two));
+        request(A).delete("/api/v1/item-brands/remove/"+item+"/"+one).then().statusCode(200);
+        request(A).body(Map.of("brandIds",List.of())).put("/api/v1/item-brands/replace/"+item).then().statusCode(200).body("data",hasSize(0));
         assertEquals(4,eventCount(item));
         pool.preparedQuery("update catalog_items set status='ARCHIVED' where id=$1")
                 .execute(io.vertx.mutiny.sqlclient.Tuple.of(UUID.fromString(item))).await().atMost(Duration.ofSeconds(5));
-        request(A).put(route+"/"+two).then().statusCode(409);
-        request(B).get(items(B)+"/"+item+"/brands").then().statusCode(404);
+        request(A).put("/api/v1/item-brands/add/"+item+"/"+two).then().statusCode(409);
+        request(B).get("/api/v1/item-brands/list?itemId="+item).then().statusCode(404);
     }
 
     @Test @RunOnVertxContext
@@ -96,17 +96,15 @@ class BrandHttpTest {
     }
 
     private String brand(String company,String code,String name) {
-        return request(company).body(Map.of("code",code,"name",name)).post(brands(company)).then().log().ifValidationFails().statusCode(201).extract().path("data.id");
+        return request(company).body(Map.of("code",code,"name",name)).post("/api/v1/brands/create").then().log().ifValidationFails().statusCode(201).extract().path("data.id");
     }
     private String item(String company,String code) {
-        return request(company).body(Map.of("code",code,"name",code,"itemType","SERVICE")).post(items(company)).then().statusCode(201).extract().path("data.id");
+        return request(company).body(Map.of("code",code,"name",code,"itemType","SERVICE")).post("/api/v1/catalog-items/create").then().statusCode(201).extract().path("data.id");
     }
     private long eventCount(String item) {
         return pool.preparedQuery("select count(*) as count from outbox_events where aggregate_id=$1 and event_type='catalog.item.brands-changed.v1'")
                 .execute(io.vertx.mutiny.sqlclient.Tuple.of(UUID.fromString(item))).await().atMost(Duration.ofSeconds(5)).iterator().next().getLong("count");
     }
-    private RequestSpecification request(String company) { return given().header("Authorized-Company-Ids",company)
+    private RequestSpecification request(String company) { return given().header("Company-Id",company).header("Authorized-Company-Ids",company)
             .header("User-Id","brand-operator").header("Process-Id","00000000-0000-0000-0000-000000000003").contentType("application/json"); }
-    private String brands(String company) { return "/v1/companies/"+company+"/brands"; }
-    private String items(String company) { return "/v1/companies/"+company+"/catalog-items"; }
 }

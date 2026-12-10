@@ -5,6 +5,7 @@ import com.alexastudillo.productcatalog.application.CompanyAccessPort;
 import com.alexastudillo.productcatalog.application.RequestContext;
 import com.alexastudillo.productcatalog.domain.CompanyId;
 import jakarta.enterprise.context.RequestScoped;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,15 +18,16 @@ public class HeaderRequestContext implements RequestContext, CompanyAccessPort {
         if (context == null) throw CatalogException.invalid("MISSING_REQUEST_CONTEXT");
         return context;
     }
-    @Override public CompanyId companyId() {
-        var company = current().companyId();
-        if (company == null) throw CatalogException.invalid("MISSING_COMPANY_ID");
-        return company;
-    }
+    @Override public CompanyId companyId() { return current().requireSelection(); }
+    public List<CompanyId> queryCompanies() { return current().queryCompanies(); }
     @Override public Set<CompanyId> authorizedCompanies() { return current().authorizedCompanies(); }
     @Override public String actor() { return current().actor(); }
     @Override public UUID processId() { return current().processId(); }
     @Override public void requireCompany(CompanyId companyId) {
-        if (!authorizedCompanies().contains(companyId)) throw CatalogException.notFound();
+        var parsed = current();
+        if (!parsed.authorizedCompanies().contains(companyId)
+                || (parsed.companyId() != null && !parsed.companyId().equals(companyId))) {
+            throw CatalogException.notFound();
+        }
     }
 }

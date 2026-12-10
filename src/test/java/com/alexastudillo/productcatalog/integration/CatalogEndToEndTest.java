@@ -22,33 +22,46 @@ import static org.mockito.Mockito.when;
 class CatalogEndToEndTest {
     private static final String COMPANY="00000000-0000-0000-0000-000000000001";
     private static final String OTHER="00000000-0000-0000-0000-000000000002";
-    private static final String ROOT="/v1/companies/"+COMPANY;
+    private static final String ROOT="/api/v1";
     @InjectMock MeasurementReferencePort measurement;
 
     @Test void privateCatalogContractFromDraftToSearch() {
         when(measurement.requireActiveUnit("EA")).thenReturn(Uni.createFrom().item(
                 new MeasurementReferencePort.UnitReference("EA","COUNT")));
-        var item=create(ROOT+"/catalog-items",Map.of("code","E2E-MUG","name","Mug","itemType","PHYSICAL_PRODUCT"));
-        var path=ROOT+"/catalog-items/"+item;
-        var variant=create(path+"/variants",Map.of("sku","E2E-MUG-EA","unitOfMeasureCode","EA"));
-        var variantPath=path+"/variants/"+variant;
-        var attr=create(ROOT+"/attribute-definitions",Map.of("code","E2E-COLOR","name","Color","dataType","TEXT"));
-        put(path+"/attributes/configurations/"+attr,Map.of("scope","VARIANT","isRequired",true));
-        request(COMPANY).post(variantPath+"/activate").then().statusCode(409);
-        put(variantPath+"/attributes/values/"+attr,Map.of("type","TEXT","value","blue"));
-        var brand=create(ROOT+"/brands",Map.of("code","E2E-HOUSE","name","House"));
-        var category=create(ROOT+"/categories",Map.of("code","E2E-MUGS","name","Mugs"));
-        put(path+"/brands",Map.of("brandIds",List.of(brand)));
-        put(path+"/categories",Map.of("categoryIds",List.of(category)));
-        request(COMPANY).post(variantPath+"/activate").then().statusCode(200);
-        request(COMPANY).post(path+"/activate").then().statusCode(200);
+        var item=create(ROOT+"/catalog-items/create",Map.of("code","E2E-MUG","name","Mug","itemType","PHYSICAL_PRODUCT"));
+        var variant=create(ROOT+"/variants/create",Map.of("itemId",item,"sku","E2E-MUG-EA","unitOfMeasureCode","EA"));
+        var attr=create(ROOT+"/attribute-definitions/create",Map.of("code","E2E-COLOR","name","Color","dataType","TEXT"));
+        put(ROOT+"/item-attribute-configurations/set/"+item+"/"+attr,Map.of("scope","VARIANT","isRequired",true));
+        request(COMPANY).post(ROOT+"/variants/activate/"+item+"/"+variant).then().statusCode(409);
+        put(ROOT+"/variant-attribute-values/set/"+item+"/"+variant+"/"+attr,Map.of("type","TEXT","value","blue"));
+        var brand=create(ROOT+"/brands/create",Map.of("code","E2E-HOUSE","name","House"));
+        var category=create(ROOT+"/categories/create",Map.of("code","E2E-MUGS","name","Mugs"));
+        put(ROOT+"/item-brands/replace/"+item,Map.of("brandIds",List.of(brand)));
+        put(ROOT+"/item-categories/replace/"+item,Map.of("categoryIds",List.of(category)));
+        request(COMPANY).post(ROOT+"/variants/activate/"+item+"/"+variant).then().statusCode(200);
+        request(COMPANY).post(ROOT+"/catalog-items/activate/"+item).then().statusCode(200);
         request(COMPANY).queryParam("code","E2E-MUG").queryParam("available",true)
-                .get(ROOT+"/catalog-items").then().statusCode(200).body("data.items.id",contains(item))
+                .get(ROOT+"/catalog-items/list").then().statusCode(200).body("data.items.id",contains(item))
                 .body("data.items[0].brandIds",contains(brand)).body("data.items[0].categoryIds",contains(category));
-        request(OTHER).get(path).then().statusCode(404);
-        request(OTHER).body(Map.of("companyIds",List.of(COMPANY))).post("/v1/catalog-items/search").then().statusCode(404);
+        request(OTHER).get(ROOT+"/catalog-items/get/"+item).then().statusCode(404);
+        scoped(OTHER).header("Company-Id",COMPANY).body(Map.of()).post(ROOT+"/catalog-items/search").then().statusCode(404);
     }
-    private RequestSpecification request(String company) {
+    @Test void collectionParentsAreMandatoryAndNeverInferredFromCompanyContext() {
+        request(COMPANY).body(Map.of("sku","MISSING-PARENT","unitOfMeasureCode","EA"))
+                .post(ROOT+"/variants/create").then().statusCode(400);
+        request(COMPANY).body(Map.of("code","MISSING-PARENT","label","Missing"))
+                .post(ROOT+"/attribute-options/create").then().statusCode(400);
+        request(COMPANY).body(Map.of("mediaReference","opaque:missing"))
+                .post(ROOT+"/item-media/create").then().statusCode(400);
+        request(COMPANY).body(Map.of("barcode","INTERNAL","barcodeType","INTERNAL"))
+                .post(ROOT+"/variant-barcodes/create").then().statusCode(400);
+        for(var resource: List.of("variants","attribute-options","item-media","variant-barcodes",
+                "item-categories","item-brands","item-attribute-configurations","item-attribute-values","variant-attribute-values")) {
+            request(COMPANY).get(ROOT+"/"+resource+"/list").then().statusCode(400);
+        }
+    }
+    private RequestSpecification request(String company) { return scoped(company).header("Company-Id",company); }
+    private RequestSpecification scoped(String company) {
         return given().header("Authorized-Company-Ids",company).header("User-Id","e2e-actor")
                 .header("Process-Id",COMPANY).contentType("application/json");
     }

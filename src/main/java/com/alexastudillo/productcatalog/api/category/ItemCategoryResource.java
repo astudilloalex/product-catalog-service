@@ -12,7 +12,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.*;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/categories")
+@Path("/api/v1/item-categories")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class ItemCategoryResource {
     @Inject ItemCategoryUseCases useCases;
@@ -21,17 +21,17 @@ public class ItemCategoryResource {
     public record LinkResponse(UUID categoryId,java.time.Instant createdAt,String createdBy) {
         static LinkResponse from(ItemCategoryLink link) { return new LinkResponse(link.categoryId(),link.createdAt(),link.createdBy()); }
     }
-    @GET public Uni<Envelope<List<LinkResponse>>> list(@PathParam("itemId") String itemId) {
+    @GET @Path("/list") public Uni<Envelope<List<LinkResponse>>> list(@QueryParam("itemId") String itemId) {
         return useCases.list(context.companyId(),item(itemId)).map(this::response);
     }
-    @PUT public Uni<Envelope<List<LinkResponse>>> replace(@PathParam("itemId") String itemId,@Valid @NotNull ReplaceCategories request) {
+    @PUT @Path("/replace/{itemId}") public Uni<Envelope<List<LinkResponse>>> replace(@PathParam("itemId") String itemId,@Valid @NotNull ReplaceCategories request) {
         var ids=request.categoryIds().stream().map(this::category).toList();
         return useCases.replace(context.companyId(),item(itemId),ids).map(this::response);
     }
-    @PUT @Path("/{categoryId}") public Uni<Envelope<List<LinkResponse>>> add(@PathParam("itemId") String itemId,@PathParam("categoryId") String categoryId) {
+    @PUT @Path("/add/{itemId}/{categoryId}") public Uni<Envelope<List<LinkResponse>>> add(@PathParam("itemId") String itemId,@PathParam("categoryId") String categoryId) {
         return useCases.add(context.companyId(),item(itemId),category(categoryId)).map(this::response);
     }
-    @DELETE @Path("/{categoryId}") public Uni<Envelope<List<LinkResponse>>> remove(@PathParam("itemId") String itemId,@PathParam("categoryId") String categoryId) {
+    @DELETE @Path("/remove/{itemId}/{categoryId}") public Uni<Envelope<List<LinkResponse>>> remove(@PathParam("itemId") String itemId,@PathParam("categoryId") String categoryId) {
         return useCases.remove(context.companyId(),item(itemId),category(categoryId)).map(this::response);
     }
     private UUID item(String id) { return ApiInputs.uuid(id,"INVALID_ITEM_ID"); }

@@ -10,18 +10,18 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}")
+@Path("/api/v1/variants")
 @Produces(MediaType.APPLICATION_JSON)
 public class VariantLifecycleResource {
     @Inject LifecycleUseCases lifecycle;
     @Inject RequestContext context;
-    @POST @Path("/activate") public Uni<Envelope<VariantResponse>> activate(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
+    @POST @Path("/activate/{itemId}/{variantId}") public Uni<Envelope<VariantResponse>> activate(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
         return change(item,variant,CatalogStatus.ACTIVE);
     }
-    @POST @Path("/deactivate") public Uni<Envelope<VariantResponse>> deactivate(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
+    @POST @Path("/deactivate/{itemId}/{variantId}") public Uni<Envelope<VariantResponse>> deactivate(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
         return change(item,variant,CatalogStatus.INACTIVE);
     }
-    @POST @Path("/archive") public Uni<Envelope<VariantResponse>> archive(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
+    @POST @Path("/archive/{itemId}/{variantId}") public Uni<Envelope<VariantResponse>> archive(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
         return change(item,variant,CatalogStatus.ARCHIVED);
     }
     private Uni<Envelope<VariantResponse>> change(String item,String variant,CatalogStatus target) {

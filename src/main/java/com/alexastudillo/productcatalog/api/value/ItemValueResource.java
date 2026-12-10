@@ -11,21 +11,21 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.*;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/attributes/values")
+@Path("/api/v1/item-attribute-values")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class ItemValueResource {
     @Inject ItemValueUseCases useCases;
     @Inject RequestContext context;
-    @GET public Uni<Envelope<List<AttributeValueResponse>>> list(@PathParam("itemId") String item) {
+    @GET @Path("/list") public Uni<Envelope<List<AttributeValueResponse>>> list(@QueryParam("itemId") String item) {
         return useCases.list(context.companyId(),item(item)).map(values ->
                 Envelope.success(200,"OK",values.stream().map(AttributeValueResponse::from).toList()));
     }
-    @PUT @Path("/{attributeId}") public Uni<Envelope<AttributeValueResponse>> set(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
+    @PUT @Path("/set/{itemId}/{attributeId}") public Uni<Envelope<AttributeValueResponse>> set(@PathParam("itemId") String item,@PathParam("attributeId") String attribute,
                                                                                  @Valid @NotNull AttributeValueInput input) {
         return useCases.set(context.companyId(),item(item),attribute(attribute),input.toDomain())
                 .map(value -> Envelope.success(200,"ATTRIBUTE_VALUE_SAVED",AttributeValueResponse.from(value)));
     }
-    @DELETE @Path("/{attributeId}") public Uni<Envelope<AttributeValueResponse>> clear(@PathParam("itemId") String item,@PathParam("attributeId") String attribute) {
+    @DELETE @Path("/clear/{itemId}/{attributeId}") public Uni<Envelope<AttributeValueResponse>> clear(@PathParam("itemId") String item,@PathParam("attributeId") String attribute) {
         return useCases.set(context.companyId(),item(item),attribute(attribute),null)
                 .map(value -> Envelope.success(200,"ATTRIBUTE_VALUE_CLEARED",AttributeValueResponse.from(value)));
     }

@@ -12,7 +12,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import java.util.*;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/brands")
+@Path("/api/v1/item-brands")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class ItemBrandResource {
     @Inject ItemBrandUseCases useCases;
@@ -21,17 +21,17 @@ public class ItemBrandResource {
     public record LinkResponse(UUID brandId,java.time.Instant createdAt,String createdBy) {
         static LinkResponse from(ItemBrandLink link) { return new LinkResponse(link.brandId(),link.createdAt(),link.createdBy()); }
     }
-    @GET public Uni<Envelope<List<LinkResponse>>> list(@PathParam("itemId") String itemId) {
+    @GET @Path("/list") public Uni<Envelope<List<LinkResponse>>> list(@QueryParam("itemId") String itemId) {
         return useCases.list(context.companyId(),item(itemId)).map(this::response);
     }
-    @PUT public Uni<Envelope<List<LinkResponse>>> replace(@PathParam("itemId") String itemId,@Valid @NotNull ReplaceBrands request) {
+    @PUT @Path("/replace/{itemId}") public Uni<Envelope<List<LinkResponse>>> replace(@PathParam("itemId") String itemId,@Valid @NotNull ReplaceBrands request) {
         var ids=request.brandIds().stream().map(this::brand).toList();
         return useCases.replace(context.companyId(),item(itemId),ids).map(this::response);
     }
-    @PUT @Path("/{brandId}") public Uni<Envelope<List<LinkResponse>>> add(@PathParam("itemId") String itemId,@PathParam("brandId") String brandId) {
+    @PUT @Path("/add/{itemId}/{brandId}") public Uni<Envelope<List<LinkResponse>>> add(@PathParam("itemId") String itemId,@PathParam("brandId") String brandId) {
         return useCases.add(context.companyId(),item(itemId),brand(brandId)).map(this::response);
     }
-    @DELETE @Path("/{brandId}") public Uni<Envelope<List<LinkResponse>>> remove(@PathParam("itemId") String itemId,@PathParam("brandId") String brandId) {
+    @DELETE @Path("/remove/{itemId}/{brandId}") public Uni<Envelope<List<LinkResponse>>> remove(@PathParam("itemId") String itemId,@PathParam("brandId") String brandId) {
         return useCases.remove(context.companyId(),item(itemId),brand(brandId)).map(this::response);
     }
     private UUID item(String id) { return ApiInputs.uuid(id,"INVALID_ITEM_ID"); }

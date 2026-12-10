@@ -1,7 +1,11 @@
 # Typed attribute definitions and options
 
-Company-scoped definitions at /v1/companies/{companyId}/attribute-definitions
-support POST/GET/list/PATCH and POST /{attributeId}/activate or /deactivate.
+Company-scoped definitions use POST `/api/v1/attribute-definitions/create`,
+GET `/api/v1/attribute-definitions/list` and
+`/api/v1/attribute-definitions/get/{attributeId}`, PATCH
+`/api/v1/attribute-definitions/update/{attributeId}`, and POST
+`/api/v1/attribute-definitions/activate/{attributeId}` or
+`/api/v1/attribute-definitions/deactivate/{attributeId}`.
 The seven data types are TEXT, INTEGER, DECIMAL, BOOLEAN, DATE, SINGLE_SELECT
 and MULTI_SELECT. Optional unitOfMeasureCode is allowed only for INTEGER
 and DECIMAL. Units are validated through the measurement reference port
@@ -20,8 +24,13 @@ lock (namespace 42107); a concurrently changed validation requirement returns
 409 ATTRIBUTE_CHANGED_RETRY. All later item configuration/value mutations
 must acquire this lock before locking item/variant rows.
 
-Nested options at /{attributeId}/options support POST/GET/list/PATCH and
-POST /{optionId}/activate or /deactivate. Only active select definitions
+Options use POST `/api/v1/attribute-options/create` (required attributeId in
+JSON), GET `/api/v1/attribute-options/list?attributeId={attributeId}` and
+`/api/v1/attribute-options/get/{attributeId}/{optionId}`, PATCH
+`/api/v1/attribute-options/update/{attributeId}/{optionId}`, and POST
+`/api/v1/attribute-options/activate/{attributeId}/{optionId}` or
+`/api/v1/attribute-options/deactivate/{attributeId}/{optionId}`.
+Only active select definitions
 permit new options. Codes are trimmed and unique within company+attribute;
 labels are trimmed and unique case-insensitively. Sort order defaults to 0
 and cannot be negative. List orders by sortOrder, code, ID. Deactivation

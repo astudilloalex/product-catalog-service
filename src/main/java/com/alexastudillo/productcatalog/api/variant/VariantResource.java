@@ -13,27 +13,27 @@ import jakarta.ws.rs.core.MediaType;
 import org.jboss.resteasy.reactive.RestResponse;
 import java.util.UUID;
 
-@Path("/v1/companies/{companyId}/catalog-items/{itemId}/variants")
+@Path("/api/v1/variants")
 @Produces(MediaType.APPLICATION_JSON) @Consumes(MediaType.APPLICATION_JSON)
 public class VariantResource {
     @Inject VariantUseCases useCases;
     @Inject RequestContext context;
     @Inject com.alexastudillo.productcatalog.application.media.MediaUseCases media;
-    @POST public Uni<RestResponse<Envelope<VariantResponse>>> create(@PathParam("itemId") String item,@Valid @NotNull CreateVariantRequest request) {
-        return useCases.create(context.companyId(),item(item),request.toCommand()).map(value ->
+    @POST @Path("/create") public Uni<RestResponse<Envelope<VariantResponse>>> create(@Valid @NotNull CreateVariantRequest request) {
+        return useCases.create(context.companyId(),item(request.itemId()),request.toCommand()).map(value ->
                 RestResponse.status(RestResponse.Status.CREATED,Envelope.success(201,"VARIANT_CREATED",VariantResponse.from(value))));
     }
-    @GET @Path("/{variantId}") public Uni<Envelope<VariantResponse>> get(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
+    @GET @Path("/get/{itemId}/{variantId}") public Uni<Envelope<VariantResponse>> get(@PathParam("itemId") String item,@PathParam("variantId") String variant) {
         return useCases.find(context.companyId(),item(item),variant(variant)).chain(value -> media.preview(value.variant().company(),
                 value.variant().itemId(),value.variant().id()).map(values -> Envelope.success(200,"OK",VariantResponse.from(value,
                         values.stream().map(com.alexastudillo.productcatalog.api.media.MediaPreviewResponse::from).toList()))));
     }
-    @PATCH @Path("/{variantId}") public Uni<Envelope<VariantResponse>> patch(@PathParam("itemId") String item,@PathParam("variantId") String variant,
+    @PATCH @Path("/update/{itemId}/{variantId}") public Uni<Envelope<VariantResponse>> patch(@PathParam("itemId") String item,@PathParam("variantId") String variant,
                                                                             @NotNull PatchVariantRequest request) {
         return useCases.patch(context.companyId(),item(item),variant(variant),request.toCommand())
                 .map(value -> Envelope.success(200,"VARIANT_UPDATED",VariantResponse.from(value)));
     }
-    @GET public Uni<Envelope<PageResult<VariantResponse>>> list(@PathParam("itemId") String item,@BeanParam Parameters parameters) {
+    @GET @Path("/list") public Uni<Envelope<PageResult<VariantResponse>>> list(@QueryParam("itemId") String item,@BeanParam Parameters parameters) {
         return useCases.list(context.companyId(),item(item),parameters.filters(),ApiInputs.page(parameters.page,parameters.limit)).map(page ->
                 Envelope.success(200,"OK",new PageResult<>(page.items().stream().map(VariantResponse::from).toList(),page.page(),page.limit(),page.total())));
     }

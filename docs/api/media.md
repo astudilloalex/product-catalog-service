@@ -1,8 +1,11 @@
 # External media references
 
-GET/POST /v1/companies/{companyId}/catalog-items/{itemId}/media and
-GET/PATCH/DELETE /{mediaId} manage local reference records only. Each
-record has UUIDv7, company/item ownership, optional immutable variantId,
+POST `/api/v1/item-media/create` (required itemId in JSON), GET
+`/api/v1/item-media/list?itemId={itemId}`,
+`/api/v1/item-media/get/{itemId}/{mediaId}`, PATCH
+`/api/v1/item-media/update/{itemId}/{mediaId}` and DELETE
+`/api/v1/item-media/delete/{itemId}/{mediaId}` manage local reference
+records only. Each record has UUIDv7, company/item ownership, optional immutable variantId,
 mediaReference, optional altText and sortOrder, with application audit.
 A null/omitted variantId represents general item media. A non-null variant
 must belong to the same item and company.
@@ -22,7 +25,7 @@ includes up to ten general and matching variant previews, ordered the
 same way. Lists and mutation responses omit the preview; the dedicated
 media list provides all references.
 
-PUT /media/order with {"mediaIds":[...]} specifies the complete current
+PUT `/api/v1/item-media/reorder/{itemId}` with {"mediaIds":[...]} specifies the complete current
 item media ID set in desired order (up to 1000 distinct IDs); positions
 are assigned zero-based sortOrder. Missing/foreign/duplicate IDs or an
 oversized current set reject atomically. Only changed sort orders update
