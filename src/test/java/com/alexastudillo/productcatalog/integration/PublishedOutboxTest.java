@@ -29,6 +29,14 @@ class PublishedOutboxTest {
     @Inject PgPool pool;
     @Inject Vertx vertx;
 
+    @io.quarkus.test.common.http.TestHTTPResource(value="health/ready", management=true)
+    java.net.URL readiness;
+
+    @Test void publishingModeChecksBroker() {
+        io.restassured.RestAssured.given().get(readiness).then().statusCode(200)
+                .body("checks.find { it.name == 'catalog-broker' }.status",org.hamcrest.Matchers.equalTo("UP"));
+    }
+
     @Test @RunOnVertxContext
     void scheduledPublisherDeliversCommittedEvent(UniAsserter asserter) {
         var eventId = UUID.fromString("01900000-0000-7000-8000-000000000003");

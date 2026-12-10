@@ -54,7 +54,7 @@ public class PostgresOutboxStore implements OutboxStore {
                 .setParameter("id", event.id()).setParameter("company", event.company().value())
                 .setParameter("aggregate", change.aggregateId()).setParameter("aggregateType", change.aggregateType())
                 .setParameter("eventType", change.eventType().wireName()).setParameter("version", change.eventType().version())
-                .setParameter("payload", json(change.payload())).setParameter("headers", json(event.headers()))
+                .setParameter("payload", json(change.payload())).setParameter("headers", json(java.util.Map.of("actorId", event.headers().actorId(), "processId", event.headers().processId())))
                 .setParameter("now", event.occurredAt()).executeUpdate()).replaceWithVoid();
     }
 

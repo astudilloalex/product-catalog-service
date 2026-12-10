@@ -13,7 +13,7 @@ record TrustedRequestHeaders(CompanyId companyId, Set<CompanyId> authorizedCompa
         var selectedId = selected == null ? null : new CompanyId(canonicalUuid(selected, "INVALID_COMPANY_ID"));
         if (selectedId != null && !scope.contains(selectedId)) throw CatalogException.notFound();
         var user = single(actor, "INVALID_USER_ID", false);
-        if (user.isBlank() || user.length() > 255) throw CatalogException.invalid("INVALID_USER_ID");
+        if (user.isBlank() || user.length() > 255 || user.codePoints().anyMatch(Character::isISOControl)) throw CatalogException.invalid("INVALID_USER_ID");
         return new TrustedRequestHeaders(selectedId, scope, user,
                 canonicalUuid(single(process, "INVALID_PROCESS_ID", false), "INVALID_PROCESS_ID"));
     }

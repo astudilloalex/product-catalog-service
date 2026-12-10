@@ -16,17 +16,17 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule inwardApplication = noClasses().that().resideInAPackage("..application..")
-            .should().dependOnClassesThat().resideInAnyPackage("..api..", "..infrastructure..");
+            .should().dependOnClassesThat().resideInAnyPackage("com.alexastudillo.productcatalog.api..", "com.alexastudillo.productcatalog.infrastructure..");
 
     @ArchTest
-    static final ArchRule independentAdapters = noClasses().that().resideInAPackage("..api..")
-            .should().dependOnClassesThat().resideInAPackage("..infrastructure..");
+    static final ArchRule independentAdapters = noClasses().that().resideInAPackage("com.alexastudillo.productcatalog.api..")
+            .should().dependOnClassesThat().resideInAPackage("com.alexastudillo.productcatalog.infrastructure..");
 
     @ArchTest
-    static final ArchRule independentInfrastructure = noClasses().that().resideInAPackage("..infrastructure..")
-            .should().dependOnClassesThat().resideInAPackage("..api..");
+    static final ArchRule independentInfrastructure = noClasses().that().resideInAPackage("com.alexastudillo.productcatalog.infrastructure..")
+            .should().dependOnClassesThat().resideInAPackage("com.alexastudillo.productcatalog.api..");
 
     @ArchTest
-    static final ArchRule persistenceOutsideDomain = noClasses().that().resideInAnyPackage("..domain..", "..application..", "..api..")
+    static final ArchRule persistenceOutsideDomain = noClasses().that().resideInAnyPackage("..domain..", "..application..", "com.alexastudillo.productcatalog.api..")
             .should().dependOnClassesThat().resideInAnyPackage("jakarta.persistence..", "io.quarkus.hibernate..");
 }

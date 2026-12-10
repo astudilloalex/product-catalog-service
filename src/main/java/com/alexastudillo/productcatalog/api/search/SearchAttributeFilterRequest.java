@@ -7,6 +7,7 @@ import com.alexastudillo.productcatalog.application.search.*;
 import com.alexastudillo.productcatalog.domain.attribute.*;
 import com.fasterxml.jackson.databind.JsonNode;
 
+@io.quarkus.runtime.annotations.RegisterForReflection
 public record SearchAttributeFilterRequest(String attributeId,AttributeScope scope,AttributeOperator operator,
                                            AttributeValueInput value,AttributeDataType rangeType,JsonNode minimum,JsonNode maximum) {
     public AttributeCriterion toDomain() {

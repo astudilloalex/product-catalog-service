@@ -28,6 +28,27 @@ class InfrastructureTest {
     @TestHTTPResource(value = "health/live", management = true)
     URL liveness;
 
+    @TestHTTPResource(value = "health/ready", management = true)
+    URL readiness;
+    @TestHTTPResource(value = "metrics", management = true)
+    URL metrics;
+
+    @Test
+    void deliveryContractIsObservable() {
+        given().get(readiness).then().statusCode(200)
+                .body("checks.find { it.name == 'catalog-database' }.status", equalTo("UP"))
+                .body("checks.find { it.name == 'catalog-broker' }.status", equalTo("UP"));
+        var company = "00000000-0000-0000-0000-000000000001";
+        given().header("Authorized-Company-Ids", company).header("User-Id", "test-actor")
+                .header("Process-Id", company).get("/v1/companies/" + company + "/catalog-items")
+                .then().statusCode(200);
+        given().get(metrics).then().statusCode(200)
+                .body(org.hamcrest.Matchers.containsString("catalog_database_operation"))
+                .body(org.hamcrest.Matchers.containsString("http_server_requests"));
+        given().get("/q/openapi").then().statusCode(200)
+                .body(org.hamcrest.Matchers.containsString("/v1/catalog-items/search"));
+    }
+
     @Test
     void managementDoesNotRequireBusinessHeaders() {
         given().when().get(liveness).then().log().ifValidationFails().statusCode(200);

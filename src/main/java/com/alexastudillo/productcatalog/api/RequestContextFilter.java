@@ -33,6 +33,8 @@ public class RequestContextFilter implements ContainerRequestFilter, ContainerRe
         }
         context.initialize(parsed);
         MDC.put("processId", parsed.processId().toString());
+        MDC.put("userId", parsed.actor());
+        if (parsed.companyId() != null) MDC.put("companyId", parsed.companyId().value().toString());
     }
 
     @Override
@@ -40,5 +42,7 @@ public class RequestContextFilter implements ContainerRequestFilter, ContainerRe
         var processId = request.getProperty("catalog.processId");
         if (processId != null) response.getHeaders().putSingle("Process-Id", processId);
         MDC.remove("processId");
+        MDC.remove("userId");
+        MDC.remove("companyId");
     }
 }
