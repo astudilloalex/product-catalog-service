@@ -21,7 +21,7 @@ public class VariantUseCases {
     @Inject ItemBrandRepository brands;
     @Inject AttributeRepository attributes;
     @Inject VariantAxisService axes;
-    @Inject MeasurementReferencePort measurement;
+    @Inject PresentationReferences references;
     @Inject TransactionPort transactions;
     @Inject UuidGenerator ids;
     @Inject Clock clock;
@@ -32,7 +32,7 @@ public class VariantUseCases {
     public Uni<VariantView> create(CompanyId company,UUID itemId,CreateVariantCommand command) {
         access.requireCompany(company);
         return transactions.read(() -> items.find(company,itemId).map(this::mutableItem))
-                .chain(() -> validateUnits(unitCodes(command.details())))
+                .chain(() -> references.validate(references.codes(command.details())))
                 .chain(() -> transactions.write(() -> lockItem(company,itemId)
                         .chain(() -> axes.validateCreation(company,itemId,command.axes()))
                         .chain(ids::next)
@@ -55,7 +55,7 @@ public class VariantUseCases {
         return transactions.read(() -> items.find(company,itemId).chain(item -> {
             if (item.isEmpty()) throw CatalogException.notFound();
             return repository.list(company,itemId,filters,page).chain(result -> brandIds(company,itemId).map(ids ->
-                    new PageResult<>(result.items().stream().map(variant -> new VariantView(variant,ids)).toList(),
+                    new PageResult<>(result.items().stream().map(variant -> new VariantView(variant,ids,com.alexastudillo.productcatalog.domain.lifecycle.LifecycleRules.effectiveAvailability(item.get().status(),variant.status()))).toList(),
                             result.page(),result.limit(),result.total())));
         }));
     }
@@ -65,20 +65,20 @@ public class VariantUseCases {
         return transactions.read(() -> items.find(company,itemId).map(this::mutableItem)
                 .chain(() -> repository.find(company,itemId,variantId).map(this::require))
                 .map(current -> plannedUnits(current,patch)))
-                .call(this::validateUnits)
+                .call(references::validate)
                 .chain(validated -> transactions.write(() -> lockItem(company,itemId).chain(() ->
                         repository.lock(company,itemId,variantId).map(this::require))
                         .chain(current -> applyPatch(current,patch,validated)).chain(this::view)));
     }
     private Set<String> plannedUnits(CatalogVariant current,VariantPatch patch) {
         var proposed=patch.apply(current.details());current.validateUpdate(proposed);
-        return current.details().samePresentation(proposed)?Set.of():unitCodes(proposed);
+        return current.details().samePresentation(proposed)?Set.of():references.codes(proposed);
     }
     private Uni<CatalogVariant> applyPatch(CatalogVariant current,VariantPatch patch,Set<String> validated) {
         var desired=patch.apply(current.details());current.validateUpdate(desired);
         if (desired.equals(current.details())) return Uni.createFrom().item(current);
         if (current.details().samePresentation(desired)) return savePatch(current,desired,Map.of());
-        if (!validated.containsAll(unitCodes(desired))) throw CatalogException.conflict("VARIANT_CHANGED_RETRY");
+        if (!validated.containsAll(references.codes(desired))) throw CatalogException.conflict("VARIANT_CHANGED_RETRY");
         return axes.currentAxes(VariantValueKey.from(current)).chain(values -> savePatch(current,desired,values));
     }
     private Uni<CatalogVariant> savePatch(CatalogVariant original,VariantDetails details,Map<UUID,AttributeValue> axisValues) {
@@ -94,22 +94,13 @@ public class VariantUseCases {
         return item;
     }
     private CatalogVariant require(Optional<CatalogVariant> value) { return value.orElseThrow(CatalogException::notFound); }
-    private Set<String> unitCodes(VariantDetails details) {
-        var values=new TreeSet<String>();values.add(details.unitOfMeasureCode());
-        if (details.contentUnitOfMeasureCode()!=null) values.add(details.contentUnitOfMeasureCode());
-        return values;
-    }
-    private Uni<Void> validateUnits(Set<String> codes) {
-        return Multi.createFrom().iterable(codes).onItem().transformToUniAndConcatenate(code ->
-                measurement.requireActiveUnit(code).invoke(unit -> {
-                    if (!code.equals(unit.code())) throw new CatalogException(CatalogException.Kind.BAD_DEPENDENCY,"INVALID_MEASUREMENT_RESPONSE");
-                })).collect().asList().replaceWithVoid();
-    }
     private Uni<List<UUID>> brandIds(CompanyId company,UUID itemId) {
         return brands.links(company,itemId).map(links -> links.stream().map(link -> link.brandId()).distinct().toList());
     }
     private Uni<VariantView> view(CatalogVariant variant) {
-        return brandIds(variant.company(),variant.itemId()).map(ids -> new VariantView(variant,ids));
+        return items.find(variant.company(),variant.itemId()).chain(item -> brandIds(variant.company(),variant.itemId()).map(ids ->
+                new VariantView(variant,ids,com.alexastudillo.productcatalog.domain.lifecycle.LifecycleRules.effectiveAvailability(
+                        item.orElseThrow(CatalogException::notFound).status(),variant.status()))));
     }
     private Uni<Void> emit(CatalogVariant value,EventType type,CatalogVariant before,Map<UUID,AttributeValue> axisValues) {
         var payload=new LinkedHashMap<String,Object>();payload.put("itemId",value.itemId());

@@ -1833,6 +1833,230 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/activate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: activateCatalogItem
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          $ref: '#/components/responses/BadDependency'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/activate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: activateCatalogVariant
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '502':
+          $ref: '#/components/responses/BadDependency'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/deactivate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: deactivateCatalogItem
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/deactivate:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: deactivateCatalogVariant
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/archive:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: archiveCatalogItem
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}/archive:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: archiveCatalogVariant
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -2009,6 +2233,7 @@ components:
       - contentUnitOfMeasureCode
       - status
       - brandIds
+      - effectiveAvailable
       - createdAt
       - createdBy
       - updatedAt
@@ -2049,6 +2274,9 @@ components:
           maxLength: 16
         status:
           $ref: '#/components/schemas/CatalogStatus'
+        effectiveAvailable:
+          type: boolean
+          description: True only when both parent item and variant are ACTIVE.
         brandIds:
           type: array
           items:

@@ -15,6 +15,11 @@ public record CatalogVariant(UUID id,CompanyId company,UUID itemId,VariantDetail
     public static CatalogVariant create(UUID id,CompanyId company,UUID itemId,VariantDetails details,Map<UUID,AttributeValue> axes,String actor,Instant now) {
         return new CatalogVariant(id,company,itemId,details,CombinationKey.compute(details,axes),CatalogStatus.DRAFT,Audit.create(actor,now));
     }
+    public CatalogVariant changeStatus(CatalogStatus target,String actor,Instant now) {
+        com.alexastudillo.productcatalog.domain.lifecycle.LifecycleRules.requireTransition(status,target);
+        if(status==target) return this;
+        return new CatalogVariant(id,company,itemId,details,combinationKey,target,audit.update(actor,now));
+    }
     public void validateUpdate(VariantDetails desired) {
         if (status==CatalogStatus.ARCHIVED) throw DomainViolation.conflict("VARIANT_ARCHIVED");
         if (status!=CatalogStatus.DRAFT && !details.sku().equals(desired.sku())) throw DomainViolation.conflict("VARIANT_SKU_IMMUTABLE");
