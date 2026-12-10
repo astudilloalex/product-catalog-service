@@ -1501,6 +1501,194 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: createVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVariant'
+      responses:
+        '201':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '502':
+          $ref: '#/components/responses/BadDependency'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      operationId: listVariants
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: sku
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/CatalogStatus'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/variants/{variantId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: variantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getVariant
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchVariant'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '502':
+          $ref: '#/components/responses/BadDependency'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/variants:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    get:
+      operationId: lookupVariantBySku
+      parameters:
+      - name: sku
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -1562,6 +1750,198 @@ components:
         type: string
         format: uuid
   schemas:
+    VariantAxisInput:
+      type: object
+      additionalProperties: false
+      required:
+      - attributeId
+      - value
+      properties:
+        attributeId:
+          type: string
+          format: uuid
+        value:
+          $ref: '#/components/schemas/AttributeValuePayload'
+    CreateVariant:
+      type: object
+      additionalProperties: false
+      required:
+      - sku
+      - unitOfMeasureCode
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        unitOfMeasureCode:
+          type: string
+          minLength: 1
+          maxLength: 16
+        contentQuantity:
+          type:
+          - number
+          - 'null'
+          exclusiveMinimum: 0
+          description: Exact DECIMAL(24,8); paired with contentUnitOfMeasureCode.
+        contentUnitOfMeasureCode:
+          type:
+          - string
+          - 'null'
+          maxLength: 16
+        axisValues:
+          type: array
+          items:
+            $ref: '#/components/schemas/VariantAxisInput'
+          maxItems: 1000
+    PatchVariant:
+      type: object
+      additionalProperties: false
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        unitOfMeasureCode:
+          type: string
+          minLength: 1
+          maxLength: 16
+        contentQuantity:
+          type:
+          - number
+          - 'null'
+          exclusiveMinimum: 0
+          description: Exact DECIMAL(24,8); paired with contentUnitOfMeasureCode.
+        contentUnitOfMeasureCode:
+          type:
+          - string
+          - 'null'
+          maxLength: 16
+    CatalogVariant:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - companyId
+      - itemId
+      - sku
+      - name
+      - unitOfMeasureCode
+      - contentQuantity
+      - contentUnitOfMeasureCode
+      - status
+      - brandIds
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        unitOfMeasureCode:
+          type: string
+          minLength: 1
+          maxLength: 16
+        contentQuantity:
+          type:
+          - number
+          - 'null'
+          exclusiveMinimum: 0
+          description: Exact DECIMAL(24,8); paired with contentUnitOfMeasureCode.
+        contentUnitOfMeasureCode:
+          type:
+          - string
+          - 'null'
+          maxLength: 16
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        brandIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+    VariantEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          $ref: '#/components/schemas/CatalogVariant'
+    VariantPageEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - items
+          - page
+          - limit
+          - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CatalogVariant'
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+              format: int64
     AttributeValueText:
       type: object
       additionalProperties: false
