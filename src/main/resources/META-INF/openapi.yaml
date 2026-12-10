@@ -2450,6 +2450,221 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/media:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: createMedia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMedia'
+      responses:
+        '201':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      operationId: listMedia
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - name: variantId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/media/{mediaId}:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getMedia
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateMedia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchMedia'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteMedia
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaRemovalEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}/media/order:
+    parameters:
+    - $ref: '#/components/parameters/CompanyId'
+    - $ref: '#/components/parameters/SelectedCompany'
+    - $ref: '#/components/parameters/AuthorizedCompanies'
+    - $ref: '#/components/parameters/Actor'
+    - $ref: '#/components/parameters/ProcessId'
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    put:
+      operationId: reorderMedia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderMedia'
+      responses:
+        '200':
+          description: Success
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaListEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -2511,6 +2726,217 @@ components:
         type: string
         format: uuid
   schemas:
+    CreateMedia:
+      type: object
+      additionalProperties: false
+      required:
+      - mediaReference
+      properties:
+        mediaReference:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        altText:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        sortOrder:
+          type: integer
+          minimum: 0
+        variantId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    PatchMedia:
+      type: object
+      additionalProperties: false
+      properties:
+        mediaReference:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        altText:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        sortOrder:
+          type: integer
+          minimum: 0
+    CatalogMedia:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - companyId
+      - itemId
+      - variantId
+      - mediaReference
+      - altText
+      - sortOrder
+      - createdAt
+      - createdBy
+      - updatedAt
+      - updatedBy
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        variantId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        mediaReference:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        altText:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        sortOrder:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+        updatedBy:
+          type: string
+    MediaPreview:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - variantId
+      - mediaReference
+      - altText
+      - sortOrder
+      properties:
+        id:
+          type: string
+          format: uuid
+        variantId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        mediaReference:
+          type: string
+          minLength: 1
+          maxLength: 2048
+        altText:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        sortOrder:
+          type: integer
+          minimum: 0
+    MediaEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          $ref: '#/components/schemas/CatalogMedia'
+    MediaPageEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - items
+          - page
+          - limit
+          - total
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CatalogMedia'
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+              format: int64
+    MediaListEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogMedia'
+          maxItems: 1000
+    MediaRemovalEnvelope:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - code
+      - data
+      properties:
+        status:
+          type: integer
+        code:
+          type: string
+        data:
+          type: 'null'
+    ReorderMedia:
+      type: object
+      additionalProperties: false
+      required:
+      - mediaIds
+      properties:
+        mediaIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 1000
+          uniqueItems: true
     BarcodeType:
       type: string
       enum:
@@ -2748,6 +3174,12 @@ components:
       - updatedAt
       - updatedBy
       properties:
+        mediaPreview:
+          type: array
+          maxItems: 10
+          description: Bounded detail-only opaque reference preview.
+          items:
+            $ref: '#/components/schemas/MediaPreview'
         id:
           type: string
           format: uuid
@@ -3931,6 +4363,12 @@ components:
       additionalProperties: false
       required: [id, companyId, code, name, description, itemType, status, createdAt, createdBy, updatedAt, updatedBy]
       properties:
+        mediaPreview:
+          type: array
+          maxItems: 10
+          description: Bounded detail-only opaque reference preview.
+          items:
+            $ref: '#/components/schemas/MediaPreview'
         id: {type: string, format: uuid}
         companyId: {type: string, format: uuid}
         code: {type: string}
