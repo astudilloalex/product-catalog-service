@@ -1,7 +1,46 @@
+# Gradle and Java build outputs
 .gradle/
 build/
+target/
+*.class
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+
+# Eclipse
+.project
+.classpath
+.settings/
+bin/
+.factorypath
+
+# IntelliJ IDEA
 .idea/
+*.ipr
 *.iml
+*.iws
+out/
+
+# NetBeans and Visual Studio Code
+nb-configuration.xml
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Temporary files and logs
+*.swp
+*.swo
+*.orig
+*.rej
+*.tmp
+*.log
+
+# Local environment and TLS certificates
 .env
 .env.*
 !.env.example
+.certs/
+
+# Quarkus CLI plugins
+/.quarkus/cli/plugins/
