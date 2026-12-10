@@ -30,6 +30,11 @@ public class PanacheAttributeRepository implements AttributeRepository,PanacheRe
     public Uni<Optional<AttributeDefinition>> find(CompanyId company,UUID id) {
         return find(SCOPED,company.value(),id).firstResult().map(entity -> Optional.ofNullable(entity).map(AttributeDefinitionEntity::toDomain));
     }
+    public Uni<List<AttributeDefinition>> findByIds(CompanyId company,Set<UUID> ids) {
+        if(ids.isEmpty()) return Uni.createFrom().item(List.of());
+        return find("companyId = :company and id in :ids",Map.of("company",company.value(),"ids",ids)).list()
+                .map(rows -> rows.stream().map(AttributeDefinitionEntity::toDomain).toList());
+    }
     public Uni<PageResult<AttributeDefinition>> list(CompanyId company,Filters filters,PageRequest page) {
         var params=new HashMap<String,Object>();params.put("company",company.value());
         var query=new StringBuilder("companyId = :company");

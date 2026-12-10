@@ -14,6 +14,7 @@ public interface AttributeRepository {
     Uni<AttributeDefinition> insert(AttributeDefinition attribute);
     Uni<AttributeDefinition> update(AttributeDefinition attribute);
     Uni<Optional<AttributeDefinition>> find(CompanyId company,UUID id);
+    Uni<List<AttributeDefinition>> findByIds(CompanyId company,Set<UUID> ids);
     Uni<PageResult<AttributeDefinition>> list(CompanyId company,Filters filters,PageRequest page);
     Uni<References> references(CompanyId company,UUID attributeId);
 }

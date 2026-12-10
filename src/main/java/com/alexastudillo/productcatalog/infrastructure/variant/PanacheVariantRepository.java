@@ -33,6 +33,16 @@ public class PanacheVariantRepository implements VariantRepository,PanacheReposi
         return find("companyId = ?1 and sku = ?2",company.value(),sku).firstResult().map(this::optional);
     }
     private Optional<CatalogVariant> optional(CatalogVariantEntity value) { return Optional.ofNullable(value).map(CatalogVariantEntity::toDomain); }
+    public Uni<List<CatalogVariant>> activeVariants(CompanyId company,UUID itemId,boolean lock) {
+        var selected=find("companyId = ?1 and itemId = ?2 and status = ?3",Sort.by("id"),
+                company.value(),itemId,com.alexastudillo.productcatalog.domain.CatalogStatus.ACTIVE);
+        if(lock) selected=selected.withLock(LockModeType.PESSIMISTIC_WRITE);
+        return selected.list().map(rows -> rows.stream().map(CatalogVariantEntity::toDomain).toList());
+    }
+    public Uni<Long> activeCount(CompanyId company,UUID itemId) {
+        return count("companyId = ?1 and itemId = ?2 and status = ?3",company.value(),itemId,
+                com.alexastudillo.productcatalog.domain.CatalogStatus.ACTIVE);
+    }
     public Uni<PageResult<CatalogVariant>> list(CompanyId company,UUID itemId,Filters filters,PageRequest page) {
         var params=new HashMap<String,Object>();params.put("company",company.value());params.put("item",itemId);
         var hql=new StringBuilder("companyId = :company and itemId = :item");

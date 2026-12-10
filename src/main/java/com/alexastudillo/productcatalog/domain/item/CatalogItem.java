@@ -16,6 +16,11 @@ public record CatalogItem(UUID id, CompanyId company, ItemDetails details, Catal
     public static CatalogItem create(UUID id, CompanyId company, ItemDetails details, String actor, Instant now) {
         return new CatalogItem(id, company, details, CatalogStatus.DRAFT, Audit.create(actor, now));
     }
+    public CatalogItem changeStatus(CatalogStatus target,String actor,Instant now) {
+        com.alexastudillo.productcatalog.domain.lifecycle.LifecycleRules.requireTransition(status,target);
+        if(status==target) return this;
+        return new CatalogItem(id,company,details,target,audit.update(actor,now));
+    }
     public CatalogItem update(ItemDetails replacement, String actor, Instant now) {
         if (details.equals(replacement)) return this;
         if (status == CatalogStatus.ARCHIVED) throw DomainViolation.conflict("ITEM_ARCHIVED");
