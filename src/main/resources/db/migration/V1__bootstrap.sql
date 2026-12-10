@@ -1,0 +1,1 @@
+-- Establish the Flyway migration boundary without creating business tables.
