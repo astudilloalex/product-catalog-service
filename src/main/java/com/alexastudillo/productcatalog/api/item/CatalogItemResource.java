@@ -20,6 +20,8 @@ import java.util.UUID;
 public class CatalogItemResource {
     @Inject CatalogItemUseCases useCases;
     @Inject RequestContext context;
+    @Inject com.alexastudillo.productcatalog.application.search.SearchUseCases search;
+    @Inject com.fasterxml.jackson.databind.ObjectMapper mapper;
     @Inject com.alexastudillo.productcatalog.application.media.MediaUseCases media;
 
     @POST
@@ -42,10 +44,10 @@ public class CatalogItemResource {
     }
 
     @GET
-    public Uni<Envelope<PageResult<ItemResponse>>> list(@BeanParam ListParameters params) {
-        return useCases.list(context.companyId(), params.filters(), params.pageRequest()).map(page ->
-                Envelope.success(200, "OK", new PageResult<>(page.items().stream().map(ItemResponse::from).toList(),
-                        page.page(), page.limit(), page.total())));
+    public Uni<Envelope<PageResult<com.alexastudillo.productcatalog.api.search.SearchSummaryResponse>>> list(
+            @BeanParam com.alexastudillo.productcatalog.api.search.SearchQueryParameters params) {
+        return search.search(java.util.List.of(context.companyId()),params.criteria(mapper),params.pageRequest())
+                .map(page -> Envelope.success(200,"OK",com.alexastudillo.productcatalog.api.search.SearchSummaryResponse.page(page)));
     }
 
     private UUID parseId(String value) {
@@ -56,26 +58,4 @@ public class CatalogItemResource {
         throw CatalogException.invalid("INVALID_ITEM_ID");
     }
 
-    public static class ListParameters {
-        @QueryParam("code") public String code;
-        @QueryParam("name") public String name;
-        @QueryParam("itemType") public String itemType;
-        @QueryParam("status") public String status;
-        @QueryParam("brandId") public String brandId;
-        @QueryParam("page") @DefaultValue("0") public String page;
-        @QueryParam("limit") @DefaultValue("20") public String limit;
-        ItemFilters filters() {
-            try {
-                return new ItemFilters(code, name, itemType == null ? null : ItemType.valueOf(itemType),
-                        status == null ? null : CatalogStatus.valueOf(status),
-                        com.alexastudillo.productcatalog.api.ApiInputs.optionalUuid(brandId,"INVALID_BRAND_ID"));
-            } catch (IllegalArgumentException error) {
-                throw CatalogException.invalid("INVALID_ITEM_FILTER");
-            }
-        }
-        PageRequest pageRequest() {
-            try { return new PageRequest(Integer.parseInt(page), Integer.parseInt(limit)); }
-            catch (NumberFormatException error) { throw CatalogException.invalid("INVALID_PAGINATION"); }
-        }
-    }
 }
