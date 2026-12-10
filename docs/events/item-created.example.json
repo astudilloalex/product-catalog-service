@@ -1,0 +1,12 @@
+{
+  "id": "01900000-0000-7000-8000-000000000001",
+  "source": "product-catalog-service",
+  "companyId": "00000000-0000-0000-0000-000000000001",
+  "aggregateId": "01900000-0000-7000-8000-000000000002",
+  "aggregateType": "ITEM",
+  "eventType": "catalog.item.created.v1",
+  "eventVersion": 1,
+  "occurredAt": "2026-01-01T00:00:00.000000Z",
+  "payload": {"after": {"code": "ITEM-1", "name": "Example", "status": "DRAFT"}},
+  "headers": {"actorId": "operator-42", "processId": "00000000-0000-0000-0000-000000000002"}
+}
