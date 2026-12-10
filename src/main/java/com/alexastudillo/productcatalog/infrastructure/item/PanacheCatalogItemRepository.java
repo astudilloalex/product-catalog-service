@@ -44,6 +44,10 @@ public class PanacheCatalogItemRepository implements CatalogItemRepository, Pana
         add(query, params, "code", filters.code() == null ? null : CodePolicy.normalize(filters.code(), 64));
         add(query, params, "itemType", filters.itemType());
         add(query, params, "status", filters.status());
+        if (filters.brandId() != null) {
+            query.append(" and id in (select b.itemId from ItemBrandEntity b where b.companyId = :company and b.brandId = :brand)");
+            params.put("brand",filters.brandId());
+        }
         if (filters.name() != null) {
             query.append(" and locate(:name, lower(name)) > 0");
             params.put("name", CodePolicy.normalize(filters.name(), 200).toLowerCase(Locale.ROOT));
