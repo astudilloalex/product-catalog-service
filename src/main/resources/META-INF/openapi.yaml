@@ -2,8 +2,130 @@ openapi: 3.1.0
 info:
   title: Product Catalog Service
   version: 1.0.0
-  description: Private company-scoped catalog API. Business routes are added by feature slices.
-paths: {}
+  description: Private company-scoped catalog API. Company-scoped item creation, retrieval and descriptive updates.
+paths:
+  /v1/companies/{companyId}/catalog-items:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/SelectedCompany'
+      - $ref: '#/components/parameters/AuthorizedCompanies'
+      - $ref: '#/components/parameters/Actor'
+      - $ref: '#/components/parameters/ProcessId'
+    post:
+      operationId: createCatalogItem
+      summary: Create a draft catalog item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateItem'
+      responses:
+        '201':
+          description: Draft created
+          headers:
+            Process-Id:
+              $ref: '#/components/headers/ProcessId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      operationId: listCatalogItems
+      summary: List items within an authorized company
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: code
+          in: query
+          schema: {type: string, maxLength: 64}
+        - name: name
+          in: query
+          description: Case-insensitive literal substring.
+          schema: {type: string, maxLength: 200}
+        - name: itemType
+          in: query
+          schema:
+            $ref: '#/components/schemas/ItemType'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/CatalogStatus'
+      responses:
+        '200':
+          description: Stable page ordered by name and ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPageEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/companies/{companyId}/catalog-items/{itemId}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyId'
+      - $ref: '#/components/parameters/SelectedCompany'
+      - $ref: '#/components/parameters/AuthorizedCompanies'
+      - $ref: '#/components/parameters/Actor'
+      - $ref: '#/components/parameters/ProcessId'
+      - name: itemId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: getCatalogItem
+      responses:
+        '200':
+          description: Catalog item
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      operationId: updateCatalogItem
+      summary: Change descriptive fields; code only while draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchItem'
+      responses:
+        '200':
+          description: Current item; unchanged audit for a no-op.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemEnvelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   parameters:
     CompanyId:
@@ -65,6 +187,74 @@ components:
         type: string
         format: uuid
   schemas:
+    ItemType:
+      type: string
+      enum: [PHYSICAL_PRODUCT, DIGITAL_PRODUCT, SERVICE]
+    CatalogStatus:
+      type: string
+      enum: [DRAFT, ACTIVE, INACTIVE, ARCHIVED]
+    CreateItem:
+      type: object
+      additionalProperties: false
+      required: [code, name, itemType]
+      properties:
+        code: {type: string, minLength: 1, maxLength: 64}
+        name: {type: string, minLength: 1, maxLength: 200}
+        description: {type: [string, 'null']}
+        itemType:
+          $ref: '#/components/schemas/ItemType'
+    PatchItem:
+      type: object
+      additionalProperties: false
+      properties:
+        code: {type: string, minLength: 1, maxLength: 64}
+        name: {type: string, minLength: 1, maxLength: 200}
+        description:
+          type: [string, 'null']
+          description: Explicit null clears the description; omitted leaves it unchanged.
+    CatalogItem:
+      type: object
+      additionalProperties: false
+      required: [id, companyId, code, name, description, itemType, status, createdAt, createdBy, updatedAt, updatedBy]
+      properties:
+        id: {type: string, format: uuid}
+        companyId: {type: string, format: uuid}
+        code: {type: string}
+        name: {type: string}
+        description: {type: [string, 'null']}
+        itemType:
+          $ref: '#/components/schemas/ItemType'
+        status:
+          $ref: '#/components/schemas/CatalogStatus'
+        createdAt: {type: string, format: date-time}
+        createdBy: {type: string}
+        updatedAt: {type: string, format: date-time}
+        updatedBy: {type: string}
+    ItemEnvelope:
+      type: object
+      required: [status, code, data]
+      properties:
+        status: {type: integer}
+        code: {type: string}
+        data:
+          $ref: '#/components/schemas/CatalogItem'
+    ItemPageEnvelope:
+      type: object
+      required: [status, code, data]
+      properties:
+        status: {type: integer}
+        code: {type: string}
+        data:
+          type: object
+          required: [items, page, limit, total]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CatalogItem'
+            page: {type: integer}
+            limit: {type: integer}
+            total: {type: integer, format: int64}
     Error:
       type: object
       additionalProperties: false
