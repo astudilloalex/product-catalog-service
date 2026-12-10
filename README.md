@@ -19,7 +19,8 @@ The default test and build tasks require no PostgreSQL or RabbitMQ. Dev mode sta
 ./gradlew integrationTest
 ```
 
-This explicitly starts isolated PostgreSQL 19 and RabbitMQ containers, runs Quarkus with the integration profile, verifies reactive database access and the Flyway history boundary, and checks the broker connection. Docker must be running; no production databases or brokers are used.
+This explicitly starts isolated PostgreSQL 19 and RabbitMQ containers, runs Quarkus with the integration profile, verifies reactive database access and the Flyway history boundary, checks the broker connection and verifies the complete catalog creation-to-search
+contract. Docker must be running; no production databases or brokers are used.
 
 ### Production / packaged application
 
@@ -67,4 +68,64 @@ The [Product Catalog Service DBML](https://dbdiagram.io/d/Product-Catalog-Servic
 - `api`: REST boundary, DTOs, errors and header adapter.
 - `infrastructure`: reactive Panache entities/repositories, transaction adapters, clients and configuration.
 
-ArchUnit guards inward dependencies and separates persistence models from the domain. No tenant, inventory, pricing or identity functionality is introduced in this bootstrap.
+ArchUnit guards inward dependencies and separates persistence models from the domain. No tenant, inventory, pricing or identity functionality is included in this service.
+
+## API and operations guide
+
+The private BFF supplies trusted actor and company context; it must strip
+client-supplied context headers and verify company authorization first.
+See [shared contract and measurement provider](docs/api/shared-contract.md)
+for errors, pagination, unit lookup and timeout semantics.
+
+- [Items](docs/api/catalog-items.md), [categories](docs/api/categories.md),
+  [brands](docs/api/brands.md), [attribute definitions](docs/api/attribute-definitions.md)
+- [Attribute configurations](docs/api/attribute-configurations.md),
+  [item values](docs/api/item-attribute-values.md), [variants](docs/api/variants.md),
+  [variant values](docs/api/variant-attribute-values.md)
+- [Lifecycle](docs/api/lifecycle.md), [barcodes](docs/api/barcodes.md),
+  [media](docs/api/media.md), [search and grouping](docs/api/catalog-search.md),
+  [mutation reliability](docs/api/mutation-reliability.md)
+- [Schema and roles](docs/database/README.md), [event contract](docs/events/outbox.md),
+  [JSON event schema](docs/events/event.schema.json),
+  [private deployment, configuration, telemetry and rollback](deployment/README.md),
+  [complete environment template](deployment/product-catalog.env.example).
+
+### Example business flow
+
+Run after configuring a database and authorized measurement provider (or
+dev-mode fixture for EA). Use UUIDs returned by creates in subsequent paths.
+For a product with identity axes, configure them before creating variants;
+this example uses a standard variant with a descriptive attribute.
+
+```sh
+# Example IDs for a local private development environment; BFF supplies these in production.
+C=00000000-0000-0000-0000-000000000001
+P=00000000-0000-0000-0000-000000000002
+ROOT=http://localhost:8080/v1/companies/$C
+api() { curl --fail-with-body -sS -H "Authorized-Company-Ids: $C" \
+  -H "Company-Id: $C" -H "User-Id: example-actor" -H "Process-Id: $P" \
+  -H 'Content-Type: application/json' "$@"; }
+ITEM=$(api -X POST "$ROOT/catalog-items" -d '{"code":"MUG","name":"Mug","itemType":"PHYSICAL_PRODUCT"}' | jq -r .data.id)
+I="$ROOT/catalog-items/$ITEM"
+VAR=$(api -X POST "$I/variants" -d '{"sku":"MUG-EA","unitOfMeasureCode":"EA"}' | jq -r .data.id)
+ATTR=$(api -X POST "$ROOT/attribute-definitions" -d '{"code":"COLOR","name":"Color","dataType":"TEXT"}' | jq -r .data.id)
+api -X PUT "$I/attributes/configurations/$ATTR" -d '{"scope":"VARIANT","isRequired":true}'
+api -X PUT "$I/variants/$VAR/attributes/values/$ATTR" -d '{"type":"TEXT","value":"blue"}'
+BRAND=$(api -X POST "$ROOT/brands" -d '{"code":"HOUSE","name":"House"}' | jq -r .data.id)
+CATEGORY=$(api -X POST "$ROOT/categories" -d '{"code":"MUGS","name":"Mugs"}' | jq -r .data.id)
+api -X PUT "$I/brands" -d "{\"brandIds\":[\"$BRAND\"]}"
+api -X PUT "$I/categories" -d "{\"categoryIds\":[\"$CATEGORY\"]}"
+api -X POST "$I/variants/$VAR/activate"
+api -X POST "$I/activate"
+api "$ROOT/catalog-items?name=Mug&available=true"
+```
+
+### CI
+
+The [CI workflow](.github/workflows/ci.yml) builds with Java 25, runs unit
+and architecture tests on push/PR, and offers manual workflow-dispatch
+options for the isolated integration suite and native build/container smoke
+test. Neither is a human acceptance/deployment gate. Integration tests use
+PostgreSQL 19 and RabbitMQ containers plus explicit measurement stubs, never
+live providers. Native compilation is resource intensive; see the deployment
+guide. No workflow publishes an image or deploys to a server.

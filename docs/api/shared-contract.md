@@ -20,7 +20,8 @@ tenant IDs and does not call Company Registry.
   present on a single-company route, it must match the path. The selected
   header is not proof of authorization. `X-Company-Id` is not a substitute.
 - `User-Id`: one nonblank actor identifier of at most 255 characters; may be
-  a UUID, numeric identifier or string.
+  a UUID, numeric identifier or opaque string, without control characters.
+  Supply a non-PII identifier rather than a name or email address.
 - `Process-Id`: exactly one canonical lowercase UUID; echoed on responses
   and propagated in reactive logging context.
 
@@ -52,5 +53,5 @@ reactive transaction port; generated IDs come from PostgreSQL UUIDv7 inside
 the reactive session. Audit timestamps/actors are supplied by the application.
 
 Pagination is zero-based, limit 1–100 (default 20), with stable sorting and
-UUID tie-breakers. Responses expose items, page, limit and total. Later slices
-add their routes to the static OpenAPI 3.1 document.
+UUID tie-breakers. Responses expose items, page, limit and total. All business routes
+are maintained in the static OpenAPI 3.1 document.

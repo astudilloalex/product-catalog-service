@@ -6,7 +6,7 @@ plugins {
 repositories { mavenCentral() }
 
 group = "com.alexastudillo"
-version = "1.0.0-SNAPSHOT"
+version = providers.gradleProperty("artifactVersion").orElse("1.0.0-SNAPSHOT").get()
 
 val quarkusVersion = providers.gradleProperty("quarkusVersion").get()
 
@@ -16,7 +16,8 @@ dependencies {
         "arc", "rest-jackson", "hibernate-reactive-panache", "reactive-pg-client",
         "hibernate-validator", "rest-client-jackson", "smallrye-context-propagation",
         "smallrye-openapi", "smallrye-health", "micrometer-registry-prometheus",
-        "messaging-rabbitmq", "scheduler", "flyway", "jdbc-postgresql"
+        "messaging-rabbitmq", "scheduler", "flyway", "jdbc-postgresql",
+        "logging-json", "opentelemetry"
     ).forEach { implementation("io.quarkus:quarkus-$it") }
     implementation("org.flywaydb:flyway-database-postgresql")
 
@@ -59,4 +60,9 @@ tasks.register<Test>("integrationTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform { includeTags("integration") }
     shouldRunAfter(tasks.test)
+}
+
+tasks.withType<org.gradle.api.tasks.bundling.AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
 }

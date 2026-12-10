@@ -1,0 +1,17 @@
+[Unit]
+Description=Private Product Catalog Service
+After=network-online.target
+
+[Container]
+Image=localhost/product-catalog-service:1.0.0
+Network=catalog-private.network
+EnvironmentFile=%h/.config/product-catalog/product-catalog.env
+# No PublishPort: only peers on the configured network may access the service.
+User=1001
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=180
+
+[Install]
+WantedBy=default.target

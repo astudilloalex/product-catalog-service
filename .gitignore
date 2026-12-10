@@ -44,3 +44,6 @@ Thumbs.db
 
 # Quarkus CLI plugins
 /.quarkus/cli/plugins/
+
+# Private deployment environment
+deployment/product-catalog.env

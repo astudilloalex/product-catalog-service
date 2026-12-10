@@ -57,6 +57,12 @@ public class ConfirmedRabbitPublisher implements EventPublisher {
                 .contentType("application/json").deliveryMode(2).type(event.eventType()).build();
     }
 
+    public Uni<Boolean> ready() {
+        return vertx.executeBlocking(() -> connect().isOpen(), false)
+                .ifNoItem().after(settings.publishTimeout()).fail()
+                .onFailure().recoverWithItem(false);
+    }
+
     private synchronized Connection connect() throws Exception {
         if (connection != null && connection.isOpen()) return connection;
         var factory = new ConnectionFactory();

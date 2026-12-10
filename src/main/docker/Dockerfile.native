@@ -1,4 +1,10 @@
-FROM registry.access.redhat.com/ubi9/ubi-minimal:9.7
+ARG RUNTIME_IMAGE=registry.access.redhat.com/ubi9/ubi-minimal:9.7
+FROM ${RUNTIME_IMAGE}
+ARG ARTIFACT_VERSION=1.0.0-SNAPSHOT
+ARG SOURCE_REVISION=unknown
+LABEL org.opencontainers.image.title="Product Catalog Service" \
+      org.opencontainers.image.version="${ARTIFACT_VERSION}" \
+      org.opencontainers.image.revision="${SOURCE_REVISION}"
 WORKDIR /work
 COPY --chown=1001:0 build/*-runner /work/application
 USER 1001

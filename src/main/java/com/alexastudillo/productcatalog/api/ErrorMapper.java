@@ -28,6 +28,7 @@ public class ErrorMapper implements ExceptionMapper<Throwable> {
                 default -> status >= 500 ? "INTERNAL_ERROR" : "REQUEST_REJECTED";
             });
         }
+        org.jboss.logging.Logger.getLogger(ErrorMapper.class).error("Unexpected catalog failure: INTERNAL_ERROR");
         return response(500, "INTERNAL_ERROR");
     }
 
