@@ -171,7 +171,7 @@ new_quadlet="$(mktemp)"
 cleanup_files+=("${new_quadlet}")
 transaction_active=true
 if [[ -n "${INCOMING_ENVIRONMENT_FILE}" ]]; then
-  install -d -m 700 "${ENVIRONMENT_FILE%/*}"
+  [[ -d "${ENVIRONMENT_FILE%/*}" ]] || install -d -m 700 "${ENVIRONMENT_FILE%/*}"
   environment_replaced=true
   atomic_install "${INCOMING_ENVIRONMENT_FILE}" "${ENVIRONMENT_FILE}"
 fi

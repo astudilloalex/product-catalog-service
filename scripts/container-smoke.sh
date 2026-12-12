@@ -14,7 +14,7 @@ trap cleanup EXIT
 docker network create --internal "$name" >/dev/null
 docker run -d --name "$name-db" --network "$name" --network-alias postgresql \
     -e POSTGRES_PASSWORD=disposable postgres:19 >/dev/null
-for i in {1..60}; do
+for _ in {1..60}; do
     if docker exec "$name-db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
     sleep 1
 done
@@ -28,7 +28,7 @@ docker run -d --name "$name-app" --network "$name" --env-file "$scratch/catalog.
 management() {
     docker exec "$name-app" /usr/bin/curl -fsS --max-time 5 "http://127.0.0.1:9000/q/$1"
 }
-for i in {1..90}; do
+for _ in {1..90}; do
     if management health/ready >/dev/null 2>&1; then
         docker exec -i -e PGPASSWORD=migration-test "$name-db" psql -X -v ON_ERROR_STOP=1 \
             -h 127.0.0.1 -U product_catalog_migration -d product_catalog_service < deployment/database/grant-runtime.sql
