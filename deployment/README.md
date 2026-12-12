@@ -54,12 +54,12 @@ package also needs read access from the VPS via a private persistent
 1. Use the existing rootless deployment user on amd64 with lingering enabled,
    Python 3, Podman Quadlet, systemd user services and SSH. Preserve the existing
    `internal-services.network` and `messaging.network` units.
-2. Install [product-catalog-db.network](quadlet/product-catalog-db.network) in
-   the infrastructure user's `~/.config/containers/systemd/`. Reload the user
-   manager and start `product-catalog-db-network.service`. Add
-   `Network=product-catalog-db.network` to the infrastructure-managed PostgreSQL
-   unit, preserving every existing network. Coordinate any shared database
-   restart. The deployment checks these networks and never restarts PostgreSQL.
+2. Reuse the infrastructure-managed `postgresql.network` unit. Confirm PostgreSQL
+   already belongs to that network under the same rootless user. The deployment
+   supports an explicit `NetworkName=postgresql` or Quadlet's default
+   `systemd-postgresql`. The database may also belong to other services' networks.
+   The catalog ships no network definitions and never restarts PostgreSQL.
+   Keep the database DNS alias (`postgresql` by default) available on this network.
 3. Use PostgreSQL 19 and the two dedicated roles above. **Skip provisioning for
    a database already created in pgAdmin.** For a new database only, an
    administrator can run `psql -X -d postgres -f deployment/database/provision.sql`
@@ -82,7 +82,8 @@ UUIDv7 support, then pulls the image before changing the running service.
 The installer acquires a lock, atomically replaces files under
 `/home/containers/deployment/env/` and `~/.config/containers/systemd/`,
 then restarts only `product-catalog-service.service`. Flyway owns schema changes.
-The verifier checks isolation, grants DML on the 16 catalog tables, revokes
+The verifier checks that the catalog and PostgreSQL share the same network,
+grants DML on the 16 catalog tables, revokes
 access to Flyway history, and checks liveness, readiness and Prometheus metrics.
 Update [the grant list](database/grant-runtime.sql) for new application tables.
 

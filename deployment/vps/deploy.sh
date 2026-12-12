@@ -14,7 +14,8 @@ readonly INCOMING_ENVIRONMENT_FILE="${3:-}"
 readonly RENDERER="${SOURCE_DIRECTORY}/render-env.py"
 readonly VERIFIER="${SOURCE_DIRECTORY}/verify.py"
 readonly REGISTRY_AUTH_FILE="${CONFIG_HOME}/containers/auth.json"
-readonly -a REQUIRED_NETWORKS=("internal-services" "product-catalog-db" "messaging")
+# verify.py checks the effective Podman name of postgresql.network against the database.
+readonly -a REQUIRED_NETWORKS=("internal-services" "messaging")
 
 umask 077
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"

@@ -37,7 +37,11 @@ class DeploymentTest(unittest.TestCase):
         self.assertNotIn('@@', content)
         self.assertNotIn(ENV['DB_PASSWORD'], content)
         self.assertNotIn('PublishPort=', content)
-        for expected in (IMAGE, 'Network=product-catalog-db.network', '9000/q/health/ready',
+        self.assertCountEqual([line for line in content.splitlines() if line.startswith('Network=')],
+                              ['Network=internal-services.network', 'Network=postgresql.network',
+                               'Network=messaging.network'])
+        self.assertFalse((ROOT / 'quadlet/postgresql.network').exists())
+        for expected in (IMAGE, '9000/q/health/ready',
                          'MemoryMax=256M', 'CPUQuota=50%', 'PidsLimit=128', 'ReadOnly=true'):
             self.assertIn(expected, content)
 
@@ -62,14 +66,16 @@ class DeploymentTest(unittest.TestCase):
     def test_effective_configuration(self):
         verify = runpy.run_path(str(ROOT / 'vps/verify.py'))
         container = {'State': {'Running': True}, 'ImageName': IMAGE,
-                     'NetworkSettings': {'Networks': dict.fromkeys(verify['NETWORKS']),
+                     'NetworkSettings': {'Networks': dict.fromkeys(['postgresql', 'internal-services', 'messaging']),
                                          'Ports': {'8080/tcp': None, '9000/tcp': None}},
                      'Config': {'User': '1001:1001', 'Env': ['OUTBOX_MODE=disabled']},
                      'HostConfig': {'ReadonlyRootfs': True, 'SecurityOpt': ['no-new-privileges']}}
         check = verify['validate_inspection']
-        check(container, IMAGE, 'disabled')
+        check(container, IMAGE, 'disabled', 'postgresql')
         with self.assertRaises(ValueError):
-            check(container, IMAGE, 'published')
+            check(container, IMAGE, 'published', 'postgresql')
+        with self.assertRaises(ValueError):
+            check(container, IMAGE, 'disabled', 'systemd-postgresql')
         container['NetworkSettings']['Ports']['8080/tcp'] = [{'HostPort': '8080'}]
         with self.assertRaises(ValueError):
-            check(container, IMAGE, 'disabled')
+            check(container, IMAGE, 'disabled', 'postgresql')

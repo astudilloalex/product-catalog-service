@@ -10,19 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = 'product-catalog-service'
 IMAGE = 'ghcr.io/astudilloalex/' + APP + ':sha-' + 'a' * 40
 
-PODMAN = """#!/usr/bin/env bash
+PODMAN = r"""#!/usr/bin/env bash
 echo "$1" >> "$HOME/actions"
 case "$1" in
     network) [[ "$3" != "$MISSING" ]] ;;
     pull) [[ "$FAIL" != pull ]] ;;
     container)
         if [[ "$3" == postgresql ]]; then
-            echo '[{"NetworkSettings":{"Networks":{"product-catalog-db":{}}}}]'
+            printf '[{"NetworkSettings":{"Networks":{"%s":{},"other-db":{}}}}]\n' "$DB_NETWORK"
         else
-            echo '[{"ImageName":"IMAGE_TAG","State":{"Running":true},
-              "NetworkSettings":{"Networks":{"internal-services":{},"product-catalog-db":{},"messaging":{}}},
+            printf '[{"ImageName":"IMAGE_TAG","State":{"Running":true},
+              "NetworkSettings":{"Networks":{"internal-services":{},"%s":{},"messaging":{}}},
               "Config":{"User":"1001:1001","Env":["OUTBOX_MODE=disabled"]},
-              "HostConfig":{"SecurityOpt":["no-new-privileges"],"ReadonlyRootfs":true}}]'
+              "HostConfig":{"SecurityOpt":["no-new-privileges"],"ReadonlyRootfs":true}}]\n' "$DB_NETWORK"
         fi ;;
     exec)
         case "$*" in
@@ -71,14 +71,14 @@ class RolloutTest(unittest.TestCase):
                        env={'PATH': os.environ['PATH'], 'DB_PASSWORD': password,
                             'DB_MIGRATION_PASSWORD': 'migration-test'}, check=True)
 
-    def deploy(self, fail='', missing=''):
+    def deploy(self, fail='', missing='', db_network='postgresql', expect_failure=False):
         result = subprocess.run(['bash', ROOT / 'vps/deploy.sh', IMAGE, self.stage, self.incoming],
                                 text=True, capture_output=True, timeout=15,
                                 env={'PATH': str(self.home) + ':' + os.environ['PATH'], 'HOME': str(self.home),
                                      'DEPLOYMENT_ENVIRONMENT_FILE': str(self.env), 'FAIL': fail,
-                                     'MISSING': missing, 'TMPDIR': str(self.home)})
+                                     'MISSING': missing, 'DB_NETWORK': db_network, 'TMPDIR': str(self.home)})
         self.assertNotIn('new-runtime', result.stdout + result.stderr)
-        self.assertEqual(1 if fail or missing else 0, result.returncode, result.stderr)
+        self.assertEqual(1 if fail or missing or expect_failure else 0, result.returncode, result.stderr)
         return (self.home / 'actions').read_text().splitlines()
 
     def test_first_install(self):
@@ -89,7 +89,13 @@ class RolloutTest(unittest.TestCase):
         self.assertIn(IMAGE, self.unit.read_text())
 
     def test_network_failure_precedes_pull(self):
-        self.assertNotIn('pull', self.deploy(missing='product-catalog-db'))
+        self.assertNotIn('pull', self.deploy(missing='postgresql'))
+
+    def test_default_quadlet_network_name(self):
+        self.assertIn('restart', self.deploy(db_network='systemd-postgresql'))
+
+    def test_postgres_outside_shared_network_prevents_pull(self):
+        self.assertNotIn('pull', self.deploy(db_network='unrelated', expect_failure=True))
 
     def test_database_failure_precedes_restart(self):
         self.assertNotIn('restart', self.deploy('postgres'))

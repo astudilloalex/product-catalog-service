@@ -8,7 +8,8 @@ import subprocess
 import sys
 
 APP = 'product-catalog-service'
-NETWORKS = {'product-catalog-db', 'internal-services', 'messaging'}
+# Quadlet prefixes the unit name with systemd- unless NetworkName is set.
+POSTGRES_NETWORKS = {'postgresql', 'systemd-postgresql'}
 HERE = Path(__file__).resolve().parent
 PREFLIGHT = """
 SELECT current_setting('server_version_num')::int >= 190000
@@ -37,21 +38,28 @@ def sql(values, prefix, statement):
                   input=statement, env={**os.environ, 'PGPASSWORD': values[prefix + '_PASSWORD']}).strip()
 
 
-def preflight(values):
+def postgres_network(values):
     db = json.loads(podman('container', 'inspect', values['POSTGRES_CONTAINER']))[0]
-    if 'product-catalog-db' not in db['NetworkSettings']['Networks']:
-        raise ValueError('PostgreSQL must join product-catalog-db')
+    matches = POSTGRES_NETWORKS.intersection(db['NetworkSettings']['Networks'])
+    if len(matches) != 1:
+        raise ValueError('Expected PostgreSQL to join exactly one shared postgresql.network')
+    return matches.pop()
+
+
+def preflight(values):
+    podman('network', 'exists', postgres_network(values))
     if sql(values, 'DB_MIGRATION', PREFLIGHT) != 't':
         raise ValueError('Check PostgreSQL 19, catalog ownership and role permissions')
     if sql(values, 'DB', 'SELECT current_user;') != 'product_catalog_runtime':
         raise ValueError('Runtime database login failed')
 
 
-def validate_inspection(container, image, mode):
+def validate_inspection(container, image, mode, db_network):
     network = container['NetworkSettings']
     if not container['State']['Running'] or container['ImageName'] != image:
         raise ValueError('Expected the current release to be running')
-    if set(network['Networks']) != NETWORKS or any((network.get('Ports') or {}).values()):
+    expected = {'internal-services', db_network, 'messaging'}
+    if set(network['Networks']) != expected or any((network.get('Ports') or {}).values()):
         raise ValueError('Unexpected network or host port binding')
     config = container['Config']
     if config['User'] != '1001:1001' or 'OUTBOX_MODE=' + mode not in config['Env']:
@@ -68,7 +76,7 @@ def management(path):
 
 def verify(values, image):
     container = json.loads(podman('container', 'inspect', APP))[0]
-    validate_inspection(container, image, values['OUTBOX_MODE'])
+    validate_inspection(container, image, values['OUTBOX_MODE'], postgres_network(values))
     sql(values, 'DB_MIGRATION', (HERE / 'grant-runtime.sql').read_text())
     for endpoint in ('live', 'ready'):
         if json.loads(management('health/' + endpoint))['status'] != 'UP':
