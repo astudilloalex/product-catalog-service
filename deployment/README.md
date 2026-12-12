@@ -15,36 +15,87 @@ container runtime for Mandrel. Use `NATIVE_BUILDER_IMAGE` and the Dockerfile
 `RUNTIME_IMAGE` build argument to pin the supported Java 25 builder/runtime
 or UBI 9.7 runtime by digest in release automation. Archive ordering and
 timestamps are reproducible, versions explicit; native toolchain and image
-digest must also match for repeatable releases. No image is published by CI.
+digest must also match for repeatable releases.
 
-## Rootless Podman / Quadlet example
+## Native release workflow
 
-On an authorized deployment host, copy the two files under `quadlet/` to
-`~/.config/containers/systemd/`. Copy the environment template to
-`~/.config/product-catalog/product-catalog.env` with mode 0600; replace secret
-placeholders using the approved secret store. Never commit this file.
-Set the image tag and private network membership to match your environment.
-The network example is internal; attach the BFF, database, measurement
-service, optional broker and telemetry collector to the appropriate private
-network or provision equivalent private routing. Network peer access is not
-authentication; restrict ingress to the trusted BFF. No host port is exposed
-by default. Management must only be reachable by private monitoring peers,
-with network policy/proxy rules restricting it separately from business traffic.
-Use the configured container ports, not hardcoded host ports.
+[Deploy native image to VPS](../.github/workflows/deploy-native-vps.yml)
+follows Company Registry at `dbca0ca`. Pull requests exercise the configuration,
+rollback, Java tests, Mandrel build and a disposable PostgreSQL 19 smoke test.
+The validation job has read-only repository permissions. The full RabbitMQ
+integration suite stays opt-in under Catalog CI.
+
+Only a push to main or a manual dispatch on main can publish the tested
+linux/amd64 image to `ghcr.io/astudilloalex/product-catalog-service` with
+`sha-<commit>` and `latest` tags. The VPS pulls the commit tag. Before publication
+and deployment the workflow checks that main still points to this commit.
+The deploy job alone uses the GitHub environment `production`. Restrict its
+deployment branches to main and configure reviewers if approval is required.
+
+### GitHub environment
+
+| Setting | Source and use |
+| --- | --- |
+| `VPS_HOST`, `VPS_USER`, `VPS_SSH_PRIVATE_KEY`, `VPS_SSH_KNOWN_HOSTS` | Secrets for SSH on port 22 and strict host key verification. |
+| `DB_PASSWORD`, `FLYWAY_DB_PASSWORD` | Distinct secrets for `product_catalog_runtime` and `product_catalog_migration`. The latter maps to `DB_MIGRATION_PASSWORD` (also accepted as a fallback secret). |
+| `DB_USERNAME`, `FLYWAY_DB_USERNAME` | Optional secrets or variables matching the roles above. The renderer checks the exact names. |
+| `DB_REACTIVE_URL`, `DB_JDBC_URL` | Optional paired secrets or variables using the same private alias, port 5432 and database `product_catalog_service`. Default alias is `postgresql`. |
+| `POSTGRES_CONTAINER` | Optional Podman container name for local psql checks, default `postgresql`. |
+| `MEASUREMENT_BASE_URL` | Internal measurement endpoint, default `http://measurement:8080`. Confirm the alias before business use. |
+| `OUTBOX_MODE` | Defaults to `disabled`. Use `stored-only` for durable local events. For `published`, configure `RABBITMQ_HOST`, `RABBITMQ_PORT` and secret `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`. Confirm broker access to the default virtual host first. |
+
+See [production defaults](product-catalog.env.example). Never source a generated
+file or commit real credentials. Publishing uses the job token. A private GHCR
+package also needs read access from the VPS via a private persistent
+`~/.config/containers/auth.json`. Prefer a read-only registry identity.
+
+## One-time VPS setup
+
+1. Use the existing rootless deployment user on amd64 with lingering enabled,
+   Python 3, Podman Quadlet, systemd user services and SSH. Preserve the existing
+   `internal-services.network` and `messaging.network` units.
+2. Install [product-catalog-db.network](quadlet/product-catalog-db.network) in
+   the infrastructure user's `~/.config/containers/systemd/`. Reload the user
+   manager and start `product-catalog-db-network.service`. Add
+   `Network=product-catalog-db.network` to the infrastructure-managed PostgreSQL
+   unit, preserving every existing network. Coordinate any shared database
+   restart. The deployment checks these networks and never restarts PostgreSQL.
+3. Use PostgreSQL 19 and the two dedicated roles above. **Skip provisioning for
+   a database already created in pgAdmin.** For a new database only, an
+   administrator can run `psql -X -d postgres -f deployment/database/provision.sql`
+   with both passwords supplied through the protected process environment.
+   Review [the catalog-specific access rules](database/product-catalog-pg_hba.conf.example)
+   with the infrastructure owner. Enforce SCRAM and restrict these roles to the
+   catalog database. Keep the database on private networks.
+4. Restrict business ingress to the BFF on `product-catalog-service:8080`.
+   Enforce this with infrastructure policy before allowing traffic. Membership
+   of the three shared Podman networks alone cannot authenticate callers.
+   The BFF replaces untrusted context headers. There is no published port or
+   public proxy route. Management listens only on container loopback, port 9000.
+5. Start with the committed 256 MiB memory, 50% CPU and 128 task limits.
+   Measure load before adjusting them. Back up before any schema change.
+
+## Deployment checks
+
+The SSH job stages private files, checks PostgreSQL membership, roles and
+UUIDv7 support, then pulls the image before changing the running service.
+The installer acquires a lock, atomically replaces files under
+`/home/containers/deployment/env/` and `~/.config/containers/systemd/`,
+then restarts only `product-catalog-service.service`. Flyway owns schema changes.
+The verifier checks isolation, grants DML on the 16 catalog tables, revokes
+access to Flyway history, and checks liveness, readiness and Prometheus metrics.
+Update [the grant list](database/grant-runtime.sql) for new application tables.
+
+Run these diagnostics privately on the VPS:
 
 ```sh
-systemctl --user daemon-reload
-systemctl --user start product-catalog.service
-systemctl --user status product-catalog.service
-journalctl --user -u product-catalog.service
+systemctl --user is-active product-catalog-service.service
+podman exec product-catalog-service curl -fsS http://127.0.0.1:9000/q/health/ready
+journalctl --user -u product-catalog-service.service --lines 80
 ```
 
-Install/start commands are examples, not deployment automation. The service
-runs as UID 1001, with no root or privileged container requirement. Set
-HTTP_PORT and MANAGEMENT_PORT to distinct ports. Use a dedicated PostgreSQL
-19 database, separate migration and runtime roles, and [bootstrap
-instructions](../docs/database/README.md). Flyway applies migrations at
-startup using migration credentials; Hibernate validates schema only.
+Run deployment tests locally with `python3 -B -m unittest discover -s deployment/tests -v`.
+The release smoke test uses `scripts/container-smoke.sh <local-image>` and Docker.
 
 ## Health and telemetry
 
@@ -65,7 +116,15 @@ startup using migration credentials; Hibernate validates schema only.
   OTEL_EXPORTER_OTLP_ENDPOINT to an approved private OTLP endpoint to enable
   tracing. Never configure capture of sensitive headers or payloads.
 
-## Rollback
+## Backup and rollback
+
+Before migration, run `bash deployment/vps/backup.sh NEW_PRIVATE_DIRECTORY`
+with the migration password provided through protected `PGPASSWORD`. Validate
+a restore separately and include the directory in encrypted off-host backups.
+The installer restores the previous Quadlet and environment on startup or
+verification failure. A failed first install removes the new service files.
+It never reverses SQL migrations. Only ship backward-compatible migrations.
+
 
 Keep the previous immutable image and environment configuration. Stop the
 new service, restore the previous image/config, reload the user systemd
@@ -73,5 +132,4 @@ units and restart only if the database schema and event contract are backward
 compatible. Back up before a migration; never edit applied Flyway scripts,
 purge outbox rows or run Flyway clean. If an incompatible schema has already
 been applied, use an approved forward migration or controlled backup
-restoration instead. Native evidence and real server validation are outside
-this implementation; the optional CI smoke test uses disposable containers.
+restoration instead.
