@@ -36,7 +36,8 @@ class DeploymentTest(unittest.TestCase):
         content = quadlet.read_text()
         self.assertNotIn('@@', content)
         self.assertNotIn(ENV['DB_PASSWORD'], content)
-        self.assertNotIn('PublishPort=', content)
+        self.assertEqual(['PublishPort=127.0.0.1:8084:8080/tcp'],
+                         [line for line in content.splitlines() if line.startswith('PublishPort=')])
         self.assertCountEqual([line for line in content.splitlines() if line.startswith('Network=')],
                               ['Network=internal-services.network', 'Network=postgresql.network',
                                'Network=messaging.network'])
@@ -65,9 +66,10 @@ class DeploymentTest(unittest.TestCase):
 
     def test_effective_configuration(self):
         verify = runpy.run_path(str(ROOT / 'vps/verify.py'))
+        local = [{'HostIp': '127.0.0.1', 'HostPort': '8084'}]
         container = {'State': {'Running': True}, 'ImageName': IMAGE,
                      'NetworkSettings': {'Networks': dict.fromkeys(['postgresql', 'internal-services', 'messaging']),
-                                         'Ports': {'8080/tcp': None, '9000/tcp': None}},
+                                         'Ports': {'8080/tcp': local, '9000/tcp': None}},
                      'Config': {'User': '1001:1001', 'Env': ['OUTBOX_MODE=disabled']},
                      'HostConfig': {'ReadonlyRootfs': True, 'SecurityOpt': ['no-new-privileges']}}
         check = verify['validate_inspection']
@@ -76,9 +78,12 @@ class DeploymentTest(unittest.TestCase):
             check(container, IMAGE, 'published', 'postgresql')
         with self.assertRaises(ValueError):
             check(container, IMAGE, 'disabled', 'systemd-postgresql')
-        container['NetworkSettings']['Ports']['8080/tcp'] = [{'HostPort': '8080'}]
-        with self.assertRaises(ValueError):
-            check(container, IMAGE, 'disabled', 'postgresql')
+        for ports in ({}, {'8080/tcp': [{'HostIp': '0.0.0.0', 'HostPort': '8084'}]},
+                      {'8080/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '8080'}]},
+                      {'8080/tcp': local, '9000/tcp': local}, {'8080/tcp': local * 2}):
+            container['NetworkSettings']['Ports'] = ports
+            with self.subTest(ports=ports), self.assertRaises(ValueError):
+                check(container, IMAGE, 'disabled', 'postgresql')
 
 
 class DatabasePreflightTest(unittest.TestCase):

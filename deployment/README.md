@@ -70,8 +70,11 @@ package also needs read access from the VPS via a private persistent
 4. Restrict business ingress to the BFF on `product-catalog-service:8080`.
    Enforce this with infrastructure policy before allowing traffic. Membership
    of the three shared Podman networks alone cannot authenticate callers.
-   The BFF replaces untrusted context headers. There is no published port or
-   public proxy route. Management listens only on container loopback, port 9000.
+   The BFF replaces untrusted context headers. The VPS also exposes the API on
+   `127.0.0.1:8084` only, forwarding to container port 8080. Reserve this port
+   for the catalog and restrict local access to trusted processes, since they
+   can reach the API directly. Keep it off public proxies. Management listens
+   only on container loopback, port 9000.
 5. Start with the committed 256 MiB memory, 50% CPU and 128 task limits.
    Measure load before adjusting them. Back up before any schema change.
 
@@ -91,6 +94,8 @@ Run these diagnostics privately on the VPS:
 
 ```sh
 systemctl --user is-active product-catalog-service.service
+podman port product-catalog-service 8080/tcp
+curl -fsS http://127.0.0.1:8084/q/openapi >/dev/null
 podman exec product-catalog-service curl -fsS http://127.0.0.1:9000/q/health/ready
 journalctl --user -u product-catalog-service.service --lines 80
 ```

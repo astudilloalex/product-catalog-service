@@ -20,7 +20,8 @@ case "$1" in
             printf '[{"NetworkSettings":{"Networks":{"%s":{},"other-db":{}}}}]\n' "$DB_NETWORK"
         else
             printf '[{"ImageName":"IMAGE_TAG","State":{"Running":true},
-              "NetworkSettings":{"Networks":{"internal-services":{},"%s":{},"messaging":{}}},
+              "NetworkSettings":{"Networks":{"internal-services":{},"%s":{},"messaging":{}},
+                "Ports":{"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"8084"}]}},
               "Config":{"User":"1001:1001","Env":["OUTBOX_MODE=disabled"]},
               "HostConfig":{"SecurityOpt":["no-new-privileges"],"ReadonlyRootfs":true}}]\n' "$DB_NETWORK"
         fi ;;
