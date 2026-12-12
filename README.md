@@ -28,8 +28,8 @@ Provide these environment variables through your deployment's secret/configurati
 
 | Variable | Purpose |
 | --- | --- |
-| DB_REACTIVE_URL | Reactive PostgreSQL URL, e.g. `postgresql://db:5432/catalog` |
-| DB_JDBC_URL | JDBC URL, e.g. `jdbc:postgresql://db:5432/catalog`, for Flyway |
+| DB_REACTIVE_URL | Reactive PostgreSQL URL, e.g. `postgresql://postgresql:5432/product_catalog_service` |
+| DB_JDBC_URL | JDBC URL, e.g. `jdbc:postgresql://postgresql:5432/product_catalog_service`, for Flyway |
 | DB_USERNAME | Database username |
 | DB_PASSWORD | Runtime database password |
 | DB_MIGRATION_USERNAME | Flyway migration role |
@@ -59,7 +59,7 @@ The native build uses a Java 25 Mandrel builder container. Native compilation is
 
 ## Data model
 
-The [Product Catalog Service DBML](https://dbdiagram.io/d/Product-Catalog-Service-6acda792e308025ea5d73af4) is the source of truth for the database model. The approved baseline contains 16 application tables and the technical Flyway history table. See [DBML](docs/database/product-catalog.dbml) and [V1 SQL](src/main/resources/db/migration/V1__create_product_catalog_schema.sql). V1 supersedes the empty bootstrap placeholder before deployment; never modify an applied V1. Use the [role bootstrap artifact](docs/database/bootstrap-roles.sql) only when provisioning a dedicated database. Hibernate validates mappings but never creates or updates the schema. Runtime and migration URLs must target the same database. Database-generated IDs use UUIDv7; application audit timestamps and actor identifiers are mandatory.
+The [Product Catalog Service DBML](https://dbdiagram.io/d/Product-Catalog-Service-6acda792e308025ea5d73af4) is the source of truth for the database model. The approved baseline contains 16 application tables and the technical Flyway history table. See [DBML](docs/database/product-catalog.dbml) and [V1 SQL](src/main/resources/db/migration/V1__create_product_catalog_schema.sql). V1 supersedes the empty bootstrap placeholder before deployment; never modify an applied V1. See [database provisioning](deployment/README.md#one-time-vps-setup) for a dedicated database. Hibernate validates mappings but never creates or updates the schema. Runtime and migration URLs must target the same database. Database-generated IDs use UUIDv7; application audit timestamps and actor identifiers are mandatory.
 
 ## Architecture
 
@@ -120,12 +120,14 @@ api "$ROOT/catalog-items/get/$ITEM"
 api "$ROOT/catalog-items/list?name=Mug&available=true"
 ```
 
-### CI
+### CI and releases
 
-The [CI workflow](.github/workflows/ci.yml) builds with Java 25, runs unit
-and architecture tests on push/PR, and offers manual workflow-dispatch
-options for the isolated integration suite and native build/container smoke
-test. Neither is a human acceptance/deployment gate. Integration tests use
-PostgreSQL 19 and RabbitMQ containers plus explicit measurement stubs, never
-live providers. Native compilation is resource intensive; see the deployment
-guide. No workflow publishes an image or deploys to a server.
+[Catalog CI](.github/workflows/ci.yml) runs Java 25 tests and builds on push/PR.
+Its manual integration suite uses disposable PostgreSQL 19 and RabbitMQ containers
+with measurement stubs. The native container check can also be run manually.
+
+[Native delivery](.github/workflows/deploy-native-vps.yml) checks the release on
+PRs targeting main. A push to main (including a merge) or manual dispatch from
+main also publishes to GHCR and deploys through the production environment.
+Review the [VPS prerequisites and recovery procedure](deployment/README.md)
+before merging. The production service is private behind a trusted BFF.
