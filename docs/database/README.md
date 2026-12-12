@@ -1,6 +1,6 @@
 # Database contract
 
-PostgreSQL 19, 16 application tables, plus Flyway's technical schema history.
+PostgreSQL 18 or newer with native `uuidv7()`, 16 application tables, plus Flyway's technical schema history.
 The checked-in DBML mirrors the agreed model recorded in PC-02 and the linked
 online diagram. SQL is authoritative for check constraints, expression indexes
 and partial indexes that DBML cannot fully represent.

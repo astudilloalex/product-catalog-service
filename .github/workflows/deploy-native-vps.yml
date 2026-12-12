@@ -52,7 +52,8 @@ jobs:
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --build-arg SOURCE_REVISION="$GITHUB_SHA" --build-arg ARTIFACT_VERSION="sha-$GITHUB_SHA" \
             -t catalog-native:ci .
-          scripts/container-smoke.sh catalog-native:ci
+          scripts/container-smoke.sh catalog-native:ci 18
+          scripts/container-smoke.sh catalog-native:ci 19
       - name: Save the tested image
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: docker save catalog-native:ci -o catalog.tar

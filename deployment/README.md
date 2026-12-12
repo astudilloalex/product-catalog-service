@@ -21,7 +21,7 @@ digest must also match for repeatable releases.
 
 [Deploy native image to VPS](../.github/workflows/deploy-native-vps.yml)
 follows Company Registry at `dbca0ca`. Pull requests exercise the configuration,
-rollback, Java tests, Mandrel build and a disposable PostgreSQL 19 smoke test.
+rollback, Java tests, Mandrel build and native smoke tests with disposable PostgreSQL 18 and 19 databases.
 The validation job has read-only repository permissions. The full RabbitMQ
 integration suite stays opt-in under Catalog CI.
 
@@ -60,7 +60,7 @@ package also needs read access from the VPS via a private persistent
    `systemd-postgresql`. The database may also belong to other services' networks.
    The catalog ships no network definitions and never restarts PostgreSQL.
    Keep the database DNS alias (`postgresql` by default) available on this network.
-3. Use PostgreSQL 19 and the two dedicated roles above. **Skip provisioning for
+3. Use PostgreSQL 18 or newer with native `uuidv7()` and the two dedicated roles above. **Skip provisioning for
    a database already created in pgAdmin.** For a new database only, an
    administrator can run `psql -X -d postgres -f deployment/database/provision.sql`
    with both passwords supplied through the protected process environment.
@@ -96,7 +96,8 @@ journalctl --user -u product-catalog-service.service --lines 80
 ```
 
 Run deployment tests locally with `python3 -B -m unittest discover -s deployment/tests -v`.
-The release smoke test uses `scripts/container-smoke.sh <local-image>` and Docker.
+Run `scripts/container-smoke.sh <local-image> 18` and repeat with `19` using Docker.
+Both runs exercise the production database checks, Flyway and the same native image.
 
 ## Health and telemetry
 

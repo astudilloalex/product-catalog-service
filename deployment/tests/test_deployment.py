@@ -79,3 +79,28 @@ class DeploymentTest(unittest.TestCase):
         container['NetworkSettings']['Ports']['8080/tcp'] = [{'HostPort': '8080'}]
         with self.assertRaises(ValueError):
             check(container, IMAGE, 'disabled', 'postgresql')
+
+
+class DatabasePreflightTest(unittest.TestCase):
+    def check(self, row):
+        runpy.run_path(str(ROOT / 'vps/verify.py'))['validate_preflight'](row)
+
+    def test_accepts_postgres_18_and_19(self):
+        for version in ('180000', '180006', '190000'):
+            self.check(version + '|t|t|t|t|t|t')
+
+    def test_older_server_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'PostgreSQL 18'):
+            self.check('170009|t|t|t|t|t|t')
+
+    def test_each_guard_is_required_on_postgres_18(self):
+        for index, reason in enumerate(('uuidv7', 'owner', 'migration CREATE', 'runtime USAGE',
+                                        'runtime CREATE', 'role privileges')):
+            checks = ['t'] * 6
+            checks[index] = 'f'
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.check('180006|' + '|'.join(checks))
+
+    def test_unexpected_output_is_rejected_without_echoing_it(self):
+        with self.assertRaisesRegex(ValueError, '^Invalid database preflight result$'):
+            self.check('unexpected-private-output')
