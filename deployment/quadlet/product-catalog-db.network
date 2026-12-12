@@ -1,0 +1,11 @@
+[Unit]
+Description=Private Product Catalog database network
+
+[Network]
+DisableDNS=false
+Driver=bridge
+Internal=true
+NetworkName=product-catalog-db
+
+[Install]
+WantedBy=default.target

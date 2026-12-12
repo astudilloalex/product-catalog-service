@@ -21,7 +21,7 @@ class DeliveryContractTest {
         }
     }
     @Test void privateDeploymentHasNoPublishedPortsAndTelemetryIsOptIn() throws Exception {
-        var quadlet=Files.readString(Path.of("deployment/quadlet/product-catalog.container"));
+        var quadlet=Files.readString(Path.of("deployment/quadlet/product-catalog-service.container.template"));
         assertFalse(quadlet.lines().anyMatch(line -> line.startsWith("PublishPort=")));
         var config=Files.readString(Path.of("src/main/resources/application.properties"));
         assertTrue(config.contains("quarkus.otel.sdk.disabled=${OTEL_SDK_DISABLED:true}"));

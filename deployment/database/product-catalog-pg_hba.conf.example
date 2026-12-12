@@ -1,0 +1,6 @@
+# Merge BEFORE existing broad allow rules in the PostgreSQL infrastructure config.
+# These rules constrain only Product Catalog roles; preserve all existing services' rules.
+host product_catalog_service product_catalog_runtime,product_catalog_migration all scram-sha-256
+host all product_catalog_runtime,product_catalog_migration all reject
+local product_catalog_service product_catalog_runtime,product_catalog_migration scram-sha-256
+local all product_catalog_runtime,product_catalog_migration reject
