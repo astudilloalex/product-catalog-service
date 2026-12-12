@@ -12,14 +12,14 @@ APP = 'product-catalog-service'
 POSTGRES_NETWORKS = {'postgresql', 'systemd-postgresql'}
 HERE = Path(__file__).resolve().parent
 PREFLIGHT = """
-SELECT current_setting('server_version_num')::int >= 190000
-   AND to_regprocedure('pg_catalog.uuidv7()') IS NOT NULL
-   AND (SELECT pg_get_userbyid(datdba) = 'product_catalog_migration'
+SELECT current_setting('server_version_num')::int
+     , to_regprocedure('pg_catalog.uuidv7()') IS NOT NULL
+     , (SELECT pg_get_userbyid(datdba) = 'product_catalog_migration'
         FROM pg_database WHERE datname = current_database())
-   AND has_schema_privilege('product_catalog_migration','public','CREATE')
-   AND has_schema_privilege('product_catalog_runtime','public','USAGE')
-   AND NOT has_schema_privilege('product_catalog_runtime','public','CREATE')
-   AND NOT EXISTS (
+     , has_schema_privilege('product_catalog_migration','public','CREATE')
+     , has_schema_privilege('product_catalog_runtime','public','USAGE')
+     , NOT has_schema_privilege('product_catalog_runtime','public','CREATE')
+     , NOT EXISTS (
        SELECT FROM pg_roles r WHERE rolname IN ('product_catalog_migration','product_catalog_runtime')
        AND (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls
             OR NOT rolcanlogin OR EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid)));
@@ -46,10 +46,23 @@ def postgres_network(values):
     return matches.pop()
 
 
+def validate_preflight(row):
+    """Report failed checks by name without exposing database output in CI."""
+    labels = ('uuidv7() availability', 'catalog database owner', 'migration CREATE permission',
+              'runtime USAGE permission', 'runtime CREATE must be denied', 'role privileges or memberships')
+    version, *checks = row.split('|')
+    if not version.isascii() or not version.isdecimal() or len(checks) != len(labels):
+        raise ValueError('Invalid database preflight result')
+    failures = [label for label, result in zip(labels, checks) if result != 't']
+    if int(version) < 180000:
+        failures.insert(0, 'PostgreSQL 18 or newer required')
+    if failures:
+        raise ValueError('Database checks failed: ' + ', '.join(failures))
+
+
 def preflight(values):
     podman('network', 'exists', postgres_network(values))
-    if sql(values, 'DB_MIGRATION', PREFLIGHT) != 't':
-        raise ValueError('Check PostgreSQL 19, catalog ownership and role permissions')
+    validate_preflight(sql(values, 'DB_MIGRATION', PREFLIGHT))
     if sql(values, 'DB', 'SELECT current_user;') != 'product_catalog_runtime':
         raise ValueError('Runtime database login failed')
 

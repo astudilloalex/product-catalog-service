@@ -29,7 +29,7 @@ case "$1" in
             *psql*)
                 cat >/dev/null
                 [[ "$FAIL" != postgres ]] || exit 1
-                if [[ "$*" == *product_catalog_runtime* ]]; then echo product_catalog_runtime; else echo t; fi ;;
+                if [[ "$*" == *product_catalog_runtime* ]]; then echo product_catalog_runtime; else echo '180006|t|t|t|t|t|t'; fi ;;
             *metrics*) [[ "$FAIL" != metrics ]] && echo '# TYPE test gauge' ;;
             *) echo '{"status":"UP"}' ;;
         esac ;;
