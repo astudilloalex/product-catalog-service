@@ -72,8 +72,12 @@ def validate_inspection(container, image, mode, db_network):
     if not container['State']['Running'] or container['ImageName'] != image:
         raise ValueError('Expected the current release to be running')
     expected = {'internal-services', db_network, 'messaging'}
-    if set(network['Networks']) != expected or any((network.get('Ports') or {}).values()):
-        raise ValueError('Unexpected network or host port binding')
+    if set(network['Networks']) != expected:
+        raise ValueError('Unexpected network membership')
+    # Podman can list unbound EXPOSE ports with a null or empty binding.
+    published = {port: bindings for port, bindings in (network.get('Ports') or {}).items() if bindings}
+    if published != {'8080/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '8084'}]}:
+        raise ValueError('Only the catalog API may be published on 127.0.0.1:8084')
     config = container['Config']
     if config['User'] != '1001:1001' or 'OUTBOX_MODE=' + mode not in config['Env']:
         raise ValueError('Unexpected container user or outbox mode')

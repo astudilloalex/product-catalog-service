@@ -36,9 +36,10 @@ class DeliveryContractTest {
                 .build().getValue("product-catalog.outbox.routing-key", String.class);
     }
 
-    @Test void privateDeploymentHasNoPublishedPortsAndTelemetryIsOptIn() throws Exception {
+    @Test void onlyApiIsPublishedOnLoopbackAndTelemetryIsOptIn() throws Exception {
         var quadlet=Files.readString(Path.of("deployment/quadlet/product-catalog-service.container.template"));
-        assertFalse(quadlet.lines().anyMatch(line -> line.startsWith("PublishPort=")));
+        assertEquals(java.util.List.of("PublishPort=127.0.0.1:8084:8080/tcp"),
+                quadlet.lines().filter(line -> line.startsWith("PublishPort=")).toList());
         var config=Files.readString(Path.of("src/main/resources/application.properties"));
         assertTrue(config.contains("quarkus.otel.sdk.disabled=${OTEL_SDK_DISABLED:true}"));
     }
