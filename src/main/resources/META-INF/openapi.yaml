@@ -3297,6 +3297,7 @@ components:
       name: User-Id
       in: header
       required: true
+      description: Operations that resolve units require an actor of at most 128 Unicode code points without commas.
       schema:
         type: string
         minLength: 1
@@ -4046,6 +4047,7 @@ components:
           type: string
           minLength: 1
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
         contentQuantity:
           type:
           - number
@@ -4057,6 +4059,7 @@ components:
           - string
           - 'null'
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
         axisValues:
           type: array
           items:
@@ -4079,6 +4082,7 @@ components:
           type: string
           minLength: 1
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
         contentQuantity:
           type:
           - number
@@ -4090,6 +4094,7 @@ components:
           - string
           - 'null'
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
     CatalogVariant:
       type: object
       additionalProperties: false
@@ -4585,6 +4590,7 @@ components:
           - string
           - 'null'
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
     PatchAttribute:
       type: object
       additionalProperties: false
@@ -4608,6 +4614,7 @@ components:
           - string
           - 'null'
           maxLength: 16
+          description: Active, case-sensitive CORE unit code from Measurement Reference.
     AttributeDefinition:
       type: object
       additionalProperties: false

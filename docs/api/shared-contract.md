@@ -54,17 +54,46 @@ verified authorized header scope before forwarding a request. Every query
 remains company-scoped and the company-access port checks each searched
 company. Management endpoints remain independent of business headers.
 
-## Proposed measurement integration
+## Measurement Reference integration
 
-Configure `MEASUREMENT_BASE_URL`, `MEASUREMENT_CONNECT_TIMEOUT_MS` (default
-1000), and `MEASUREMENT_READ_TIMEOUT_MS` (default 2000). This is a proposed
-provider contract rather than an assertion that the endpoint currently exists.
-The reactive adapter requests GET `/v1/units/{code}` and expects HTTP 200 with
-`{"code":"KG","dimension":"MASS","active":true}`. Unknown or inactive units
-produce 400; invalid provider data 502; unavailable provider 503. Calls are
-made before opening a persistence transaction. Reads use persisted unit codes.
-No startup connectivity is required. Dev mode uses an explicit local fixture
-(EA, KG, G, L, ML, M, KGM, LBR, LTR, HUR); production has no fixture or silent fallback.
+Set `MEASUREMENT_BASE_URL` to the service origin without an API path
+(default `http://localhost:8091`). The connection and read timeouts are
+`MEASUREMENT_CONNECT_TIMEOUT_MS` (1000) and `MEASUREMENT_READ_TIMEOUT_MS` (2000).
+
+Catalog calls `GET /api/v1/measurement-units/resolve?system=CORE&code=KG`
+once per distinct unit code before the write transaction. It forwards the
+trusted `Process-Id` and `User-Id` only. Units are global. For these lookups
+the actor must contain at most 128 Unicode code points and no commas.
+An incompatible actor returns 400 `INVALID_USER_ID` before the call.
+
+| Catalog operation under `/api/v1` | When Catalog resolves units |
+| --- | --- |
+| `POST /attribute-definitions/create` | An INTEGER or DECIMAL definition includes a unit. |
+| `PATCH /attribute-definitions/update/{attributeId}` | The unit changes to a non-null code. |
+| `POST /variants/create` | Resolve the commercial unit and any content unit. |
+| `PATCH /variants/update/{itemId}/{variantId}` | The presentation changes, including a change to content quantity. |
+| `POST /variants/activate/{itemId}/{variantId}` | The variant transitions to active. |
+| `POST /catalog-items/activate/{itemId}` | The item transitions to active. Resolve units across its active variants. |
+
+Codes are trimmed, case-sensitive CORE identifiers matching
+`[A-Za-z0-9_][A-Za-z0-9_.-]{0,15}`. A successful 200
+`MEASUREMENT_UNIT_RESOLVED` must echo the process ID and the requested
+`data.identifier`. Catalog requires `data.active` and uses `data.quantityKind`
+as the dimension. It preserves a valid alias such as `KG` even when
+`preferredCoreCode` is `KGM`. Conversion availability is irrelevant to
+unit validation. Use consistent codes when defining variant combinations.
+
+| Provider result | Catalog response |
+| --- | --- |
+| Correlated 404 `UNKNOWN_UNIT` | 400 `UNKNOWN_UNIT` |
+| Resolved unit with `active=false` | 400 `INACTIVE_UNIT` |
+| Wrong route, invalid envelope, mismatched identifier or process ID | 502 `INVALID_MEASUREMENT_RESPONSE` |
+| Timeout, connection failure or 5xx | 503 `MEASUREMENT_UNAVAILABLE` |
+
+Reads, descriptive edits, startup and health checks require no lookup.
+Dev mode uses a local fixture matching the published CORE identifiers,
+including `GRM`, `LTR`, `MLT` and `MTR` for gram, litre, millilitre and metre.
+Production always calls Measurement Reference when validation is required.
 
 ## Mutation and pagination policy
 

@@ -32,7 +32,7 @@ class AttributeHttpTest {
             String code=call.getArgument(0);
             if (code.equals("DOWN")) return Uni.createFrom().failure(new CatalogException(CatalogException.Kind.UNAVAILABLE,"MEASUREMENT_UNAVAILABLE"));
             if (code.equals("BROKEN")) return Uni.createFrom().failure(new CatalogException(CatalogException.Kind.BAD_DEPENDENCY,"INVALID_MEASUREMENT_RESPONSE"));
-            if (!Set.of("KG","G").contains(code)) return Uni.createFrom().failure(CatalogException.invalid("UNKNOWN_UNIT"));
+            if (!Set.of("KG","GRM").contains(code)) return Uni.createFrom().failure(CatalogException.invalid("UNKNOWN_UNIT"));
             return Uni.createFrom().item(new MeasurementReferencePort.UnitReference(code,"MASS"));
         });
     }
@@ -59,8 +59,8 @@ class AttributeHttpTest {
             request(A).body(Map.of("code",entry.getKey(),"name","Bad","dataType","DECIMAL","unitOfMeasureCode",entry.getKey()))
                     .post("/api/v1/attribute-definitions/create").then().statusCode(entry.getValue());
         }
-        request(A).body(Map.of("unitOfMeasureCode","G","dataType","DECIMAL")).patch("/api/v1/attribute-definitions/update/"+id).then().statusCode(200)
-                .body("data.dataType",equalTo("DECIMAL")).body("data.unitOfMeasureCode",equalTo("G"));
+        request(A).body(Map.of("unitOfMeasureCode","GRM","dataType","DECIMAL")).patch("/api/v1/attribute-definitions/update/"+id).then().statusCode(200)
+                .body("data.dataType",equalTo("DECIMAL")).body("data.unitOfMeasureCode",equalTo("GRM"));
         when(measurement.requireActiveUnit(anyString())).thenReturn(Uni.createFrom().failure(new CatalogException(CatalogException.Kind.UNAVAILABLE,"MEASUREMENT_UNAVAILABLE")));
         request(A).body(Map.of("name","Descriptive")).patch("/api/v1/attribute-definitions/update/"+id).then().statusCode(200);
         request(A).get("/api/v1/attribute-definitions/get/"+id).then().statusCode(200);
@@ -76,7 +76,7 @@ class AttributeHttpTest {
             """).execute(io.vertx.mutiny.sqlclient.Tuple.of(UUID.fromString(A),UUID.fromString(item),UUID.fromString(attr)))
                 .await().atMost(Duration.ofSeconds(5));
         request(A).body(Map.of("dataType","DECIMAL")).patch("/api/v1/attribute-definitions/update/"+attr).then().statusCode(409).body("code",equalTo("ATTRIBUTE_TYPE_IMMUTABLE"));
-        request(A).body(Map.of("unitOfMeasureCode","G")).patch("/api/v1/attribute-definitions/update/"+attr).then().statusCode(409).body("code",equalTo("ATTRIBUTE_UNIT_IMMUTABLE"));
+        request(A).body(Map.of("unitOfMeasureCode","GRM")).patch("/api/v1/attribute-definitions/update/"+attr).then().statusCode(409).body("code",equalTo("ATTRIBUTE_UNIT_IMMUTABLE"));
         request(A).body(Map.of("description","Allowed")).patch("/api/v1/attribute-definitions/update/"+attr).then().statusCode(200);
     }
 
