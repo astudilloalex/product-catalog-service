@@ -41,7 +41,7 @@ deployment branches to main and configure reviewers if approval is required.
 | `DB_USERNAME`, `FLYWAY_DB_USERNAME` | Optional secrets or variables matching the roles above. The renderer checks the exact names. |
 | `DB_REACTIVE_URL`, `DB_JDBC_URL` | Optional paired secrets or variables using the same private alias, port 5432 and database `product_catalog_service`. Default alias is `postgresql`. |
 | `POSTGRES_CONTAINER` | Optional Podman container name for local psql checks, default `postgresql`. |
-| `MEASUREMENT_BASE_URL` | Internal measurement endpoint, default `http://measurement:8080`. Confirm the alias before business use. |
+| `MEASUREMENT_BASE_URL` | Internal Measurement Reference origin. The deployment template uses `http://measurement-reference-service:8080` without an API path. |
 | `OUTBOX_MODE` | Defaults to `disabled`. Use `stored-only` for durable local events. For `published`, configure `RABBITMQ_HOST`, `RABBITMQ_PORT` and secret `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD`. Confirm broker access to the default virtual host first. |
 
 See [production defaults](product-catalog.env.example). Never source a generated
